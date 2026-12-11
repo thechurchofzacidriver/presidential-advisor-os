@@ -18,9 +18,18 @@
 # libraries (separate section below): benchmark libraries consulted by the Master in Phase 3. They own NO tags and return
 # `library_output` rows, not `module_output`. Schema: name, path, references (folder), triggers, digest, role.
 
-manifest_version: "5.2.0"
+manifest_version: "5.3.0"
 os_name: "sovereign-governance-os"
 orchestrator: "presidential-advisor-os"
+
+# (v5.3.0) Mode router. mode_router: false restores the pre-5.3 behaviour (full mode only).
+mode_router: true
+quick_mode:
+  max_primary_modules: 5          # hop-0 modules only; no linkage chaining in quick mode
+  request_triggers: ["سریع", "خلاصه", "اسکن سریع", "نگاه سریع", "quick", "quick scan", "fast", "summary"]
+  full_triggers: ["تحلیل کامل", "مموی رسمی", "ممو کامل", "full analysis", "full memo"]
+  # Triggers are matched against the USER'S REQUEST only, never against the document text.
+  # "فوری"/"urgent" is deliberately NOT a trigger: it sets Phase 0 urgency, not analysis depth.
 
 settings:                         # router tunables (defaults used by the Master if a key is absent)
   router_confidence_threshold: 0.60
@@ -47,35 +56,40 @@ modules:
   - name: macro-fiscal-dsa
     path: ./modules/macro-fiscal-dsa/MODULE.md
     references: ./modules/macro-fiscal-dsa/references.md
-    triggers: ["budget", "deficit", "sovereign debt", "debt", "bond", "PPP", "public-private partnership", "SOE debt", "sovereign guarantee", "state guarantee", "off-budget", "fiscal multiplier", "tax policy", "tax holiday", "contingent liability", "subsidy", "subsidies"]
+    triggers: ["budget", "deficit", "sovereign debt", "debt", "bond", "PPP", "public-private partnership", "SOE debt", "sovereign guarantee", "state guarantee", "off-budget", "fiscal multiplier", "tax policy", "tax holiday", "contingent liability", "subsidy", "subsidies", "بدهی دولت", "کسری بودجه", "پایداری مالی", "ضمانت دولتی", "یارانه", "بودجه"]
+    user_description: "پایداری بدهی دولت، کسری بودجه، ضمانت‌ها و بدهی‌های پنهان را می‌سنجد."
     owned_tags: ["DEBT_DIVERGING", "DSA_HIGH_SCRUTINY", "CONTINGENT_OFF_BALANCE", "MULTIPLIER_OVERSTATED"]
     digest: "Evaluates r-g differential, primary balance, and hidden liabilities."
 
   - name: monetary-trilemma
     path: ./modules/monetary-trilemma/MODULE.md
     references: ./modules/monetary-trilemma/references.md
-    triggers: ["interest rate", "policy rate", "inflation", "FX reserves", "reserves", "exchange rate", "currency peg", "peg", "capital controls", "central bank", "monetary policy", "REER", "FX market"]
+    triggers: ["interest rate", "policy rate", "inflation", "FX reserves", "reserves", "exchange rate", "currency peg", "peg", "capital controls", "central bank", "monetary policy", "REER", "FX market", "نرخ ارز", "تورم", "ذخایر ارزی", "بانک مرکزی", "نرخ بهره"]
+    user_description: "نرخ ارز، تورم، ذخایر ارزی و سیاست بانک مرکزی را بررسی می‌کند."
     owned_tags: ["TRILEMMA_STRESS", "RESERVE_THIN", "TAYLOR_VIOLATION", "FX_MISALIGNMENT"]
     digest: "Positions policy on the Mundell-Fleming trilemma; tests reaction function, reserve adequacy and FX alignment."
 
   - name: industrial-diagnostics
     path: ./modules/industrial-diagnostics/MODULE.md
     references: ./modules/industrial-diagnostics/references.md
-    triggers: ["tariff", "special economic zone", "SEZ", "value chain", "comparative advantage", "export promotion", "import substitution", "industrial policy", "national champion", "local content", "subsidy", "subsidies"]
+    triggers: ["tariff", "special economic zone", "SEZ", "value chain", "comparative advantage", "export promotion", "import substitution", "industrial policy", "national champion", "local content", "subsidy", "subsidies", "سیاست صنعتی", "تولید داخلی", "زنجیره ارزش", "صادرات صنعتی"]
+    user_description: "سیاست صنعتی، پیچیدگی اقتصادی و ظرفیت تولید را ارزیابی می‌کند."
     owned_tags: ["CONSTRAINT_UNRESOLVED", "DEV_STATE_RENT_RISK", "S3_PRIORITY_UNGROUNDED", "CAPABILITY_MISMATCH"]
     digest: "Finds the binding growth constraint; audits state capacity, subsidy conditionality and capability grounding of priority sectors."
 
   - name: nexus-cge-engine
     path: ./modules/nexus-cge-engine/MODULE.md
     references: ./modules/nexus-cge-engine/references.md
-    triggers: ["water", "energy", "power grid", "agriculture", "irrigation", "land use", "ecology", "environmental flow", "climate adaptation", "desalination", "food security"]
+    triggers: ["water", "energy", "power grid", "agriculture", "irrigation", "land use", "ecology", "environmental flow", "climate adaptation", "desalination", "food security", "آب و انرژی", "اثر زنجیره‌ای", "تعادل عمومی"]
+    user_description: "اثر زنجیره‌ای سیاست بر آب، انرژی، غذا و کل اقتصاد را شبیه‌سازی می‌کند."
     owned_tags: ["NEXUS_INFEASIBLE", "ECOLOGICAL_THRESHOLD_BREACH", "CGE_INCONSISTENT", "DISTRIBUTIONAL_CONFLICT"]
     digest: "Aggregates water-energy-food-land demands against physical supply and traces economy-wide adjustment."
 
   - name: geopolitical-risk
     path: ./modules/geopolitical-risk/MODULE.md
     references: ./modules/geopolitical-risk/references.md
-    triggers: ["sanctions", "export controls", "SWIFT", "supply chain", "chokepoint", "FDI", "bilateral treaty", "embargo", "dual-use", "technology access", "foreign supplier", "bloc alignment"]
+    triggers: ["sanctions", "export controls", "SWIFT", "supply chain", "chokepoint", "FDI", "bilateral treaty", "embargo", "dual-use", "technology access", "foreign supplier", "bloc alignment", "تحریم", "ریسک ژئوپلیتیک", "قیمت نفت", "روابط خارجی"]
+    user_description: "تحریم، رقابت قدرت‌ها و ریسک ژئوپلیتیک یک تصمیم را می‌سنجد."
     owned_tags: ["SANCTIONS_EXPOSURE_CRITICAL", "CHOKEPOINT_DEPENDENCY", "SETTLEMENT_INFEASIBLE", "TECHNOLOGY_BLOCKADE_RISK", "GEOPOLITICAL_OVEREXTENSION"]
     digest: "Stress-tests dependencies, payment rails and technology access under maximum external pressure."
     required_fields: ["system_flag"]
@@ -83,7 +97,8 @@ modules:
   - name: legal-constitutional-engine
     path: ./modules/legal-constitutional-engine/MODULE.md
     references: ./modules/legal-constitutional-engine/references.md
-    triggers: ["constitution", "statute", "decree", "ultra vires", "proportionality", "treaty", "legal basis", "parliamentary approval", "jurisdiction", "organic law", "regulatory impact assessment", "judicial review", "fundamental rights"]
+    triggers: ["constitution", "statute", "decree", "ultra vires", "proportionality", "treaty", "legal basis", "parliamentary approval", "jurisdiction", "organic law", "regulatory impact assessment", "judicial review", "fundamental rights", "قانون اساسی", "مغایرت قانونی", "معاهده", "حقوقی"]
+    user_description: "سازگاری سند با قانون اساسی، قوانین و معاهدات را بررسی می‌کند."
     owned_tags: ["UNCONSTITUTIONAL_RISK", "ULTRA_VIRES", "PROPORTIONALITY_FAILURE", "JURISDICTIONAL_OVERLAP", "TREATY_CONFLICT", "DUE_PROCESS_GAP"]
     digest: "Checks hierarchy of norms, agency competence, proportionality, due process and treaty alignment."
     required_fields: ["system_flag"]
@@ -91,35 +106,40 @@ modules:
   - name: political-economy-engine
     path: ./modules/political-economy-engine/MODULE.md
     references: ./modules/political-economy-engine/references.md
-    triggers: ["rent-seeking", "lobbying", "veto player", "patronage", "regulatory capture", "sole-source", "sole partner", "exclusive license", "preferred partner", "social contract", "implementation resistance"]
+    triggers: ["rent-seeking", "lobbying", "veto player", "patronage", "regulatory capture", "sole-source", "sole partner", "exclusive license", "preferred partner", "social contract", "implementation resistance", "رانت", "ذی‌نفع", "گروه فشار", "اقتصاد سیاسی", "بدون مناقصه"]
+    user_description: "برندگان و بازندگان، رانت و گروه‌های ذی‌نفوذ را شناسایی می‌کند."
     owned_tags: ["RENT_SEEKING_CAPTURE", "IMPLEMENTATION_DRIFT_RISK", "VETO_PLAYER_BLOCKADE", "SOCIAL_CONTRACT_BREACH", "PATRONAGE_REINFORCEMENT"]
     digest: "Maps who gains, who can block, and where implementation will drift."
 
   - name: strategic-narrative-control
     path: ./modules/strategic-narrative-control/MODULE.md
     references: ./modules/strategic-narrative-control/references.md
-    triggers: ["public announcement", "framing", "backlash", "trust deficit", "austerity", "tax hike", "privatization", "subsidy reform", "media strategy", "protest", "public opinion", "communication plan"]
+    triggers: ["public announcement", "framing", "backlash", "trust deficit", "austerity", "tax hike", "privatization", "subsidy reform", "media strategy", "protest", "public opinion", "communication plan", "روایت", "افکار عمومی", "اعتماد عمومی", "اطلاع‌رسانی"]
+    user_description: "روایت رسانه‌ای، پذیرش عمومی و ریسک اعتماد را بررسی می‌کند."
     owned_tags: ["NARRATIVE_MISMATCH", "FLASHPOINT_VULNERABLE", "TRUST_DEFICIT", "VACUUM_RISK", "SACRIFICE_WITHOUT_EMPATHY"]
     digest: "Tests whether the policy survives public opinion: frame, flashpoints, messenger trust, shared sacrifice."
 
   - name: demographic-cohesion-engine
     path: ./modules/demographic-cohesion-engine/MODULE.md
     references: ./modules/demographic-cohesion-engine/references.md
-    triggers: ["brain drain", "emigration", "migration", "birth rate", "aging", "pension", "ethnic tension", "regional disparity", "youth unemployment", "social mobility", "intergenerational"]
+    triggers: ["brain drain", "emigration", "migration", "birth rate", "aging", "pension", "ethnic tension", "regional disparity", "youth unemployment", "social mobility", "intergenerational", "جمعیت", "انسجام اجتماعی", "سالمندی", "مهاجرت داخلی"]
+    user_description: "اثر سیاست بر جمعیت، نسل‌ها، مناطق و انسجام اجتماعی را می‌سنجد."
     owned_tags: ["BRAIN_DRAIN_ACCELERANT", "DEMOGRAPHIC_TIME_BOMB", "COHESION_FRACTURE_RISK", "INTERGENERATIONAL_THEFT", "YOUTH_BULGE_IDLE"]
     digest: "Assesses long-run human-capital, cohesion and intergenerational effects."
 
   - name: crisis-black-swan-engine
     path: ./modules/crisis-black-swan-engine/MODULE.md
     references: ./modules/crisis-black-swan-engine/references.md
-    triggers: ["pandemic", "war", "mobilization", "market crash", "cyberattack", "grid collapse", "blackout", "natural disaster", "black swan", "state of emergency", "contingency fund", "sudden stop", "supply rupture"]
+    triggers: ["pandemic", "war", "mobilization", "market crash", "cyberattack", "grid collapse", "blackout", "natural disaster", "black swan", "state of emergency", "contingency fund", "sudden stop", "supply rupture", "بحران", "شوک", "قوی سیاه", "تاب‌آوری"]
+    user_description: "شوک‌ها، بحران‌های نادر و تاب‌آوری را آزمون می‌کند."
     owned_tags: ["FRAGILITY_CASCADE", "OODA_BOTTLENECK", "SINGLE_POINT_FAILURE", "MISSION_COMMAND_DEFICIT", "CONTAGION_UNCONTAINED"]
     digest: "Tests redundancy, decision topology, single points of failure and contagion firewalls under extreme stress."
 
   - name: policy-space-auditor
     path: ./modules/policy-space-auditor/MODULE.md
     references: ./modules/policy-space-auditor/references.md
-    triggers: ["joint venture", "JV", "FDI contract", "investment contract", "trade agreement", "offtake agreement", "concession", "local content", "technology transfer", "TRIMs", "force majeure", "profit repatriation", "negotiation package", "policy space", "بررسی قرارداد", "فضای سیاستی", "محتوای داخلی", "انتقال فناوری", "بسته مذاکره"]
+    triggers: ["joint venture", "JV", "FDI contract", "investment contract", "trade agreement", "offtake agreement", "concession", "local content", "technology transfer", "TRIMs", "force majeure", "profit repatriation", "negotiation package", "policy space", "بررسی قرارداد", "فضای سیاستی", "محتوای داخلی", "انتقال فناوری", "بسته مذاکره", "قرارداد خارجی", "سرمایه‌گذاری خارجی", "مذاکره"]
+    user_description: "فضای سیاستی، اهرم‌ها و بستهٔ مذاکره در قراردادهای خارجی را ممیزی می‌کند."
     owned_tags: ["BLIND_FORCE_MAJEURE", "SCREWDRIVER_TRAP", "PAYMENT_CHANNEL_POISON", "LIBERALIZATION_WITHOUT_SHIELD", "BLIND_PROTECTION", "UNCAPPED_REPATRIATION", "INVESTOR_STATE_ASYMMETRY"]
     digest: "Audits the text of a foreign contract or agreement for policy-space traps and designs an access-for-commitment negotiation package."
     required_fields: ["system_flag"]
@@ -129,7 +149,8 @@ modules:
   - name: water-resources-management
     path: ./modules/water-resources-management/MODULE.md
     references: ./modules/water-resources-management/references.md
-    triggers: ["water resources", "water management", "water supply", "water balance", "basin", "river basin", "aquifer", "groundwater", "surface water", "water rights", "water allocation", "water permit", "storage", "dam", "reservoir", "drought", "flood", "transboundary water", "water quality", "sanitation", "wastewater", "water tariff", "non-revenue water", "NRW", "utility", "ecological flow", "environmental flow", "water stress", "water scarcity", "irrigation efficiency"]
+    triggers: ["water resources", "water management", "water supply", "water balance", "basin", "river basin", "aquifer", "groundwater", "surface water", "water rights", "water allocation", "water permit", "storage", "dam", "reservoir", "drought", "flood", "transboundary water", "water quality", "sanitation", "wastewater", "water tariff", "non-revenue water", "NRW", "utility", "ecological flow", "environmental flow", "water stress", "water scarcity", "irrigation efficiency", "آب", "کم‌آبی", "سد", "آبخوان"]
+    user_description: "مدیریت منابع آب، کم‌آبی و حکمرانی آب را بررسی می‌کند."
     owned_tags: ["BASIN_BALANCE_DEFICIT", "ALLOCATION_RIGHTS_UNCLEAR", "GROUNDWATER_DEPLETION", "STORAGE_AND_INFRASTRUCTURE_GAP", "DROUGHT_MANAGEMENT_ABSENT", "FLOOD_RISK_UNMANAGED", "TRANSBOUNDARY_WATER_RISK", "WATER_QUALITY_DEGRADED", "SANITATION_AND_WASTEWATER_GAP", "WATER_PRICING_AND_UTILITY_WEAK", "ECOLOGICAL_FLOW_NEGLECTED", "DATA_AND_MONITORING_GAP", "CLIMATE_WATER_STRESS"]
     digest: "Tests basin balance, water rights, groundwater, storage, drought, flood, transboundary water, water quality, sanitation, pricing and utility performance, ecological flows, data and climate water stress against the plan's agriculture, energy, urban, climate and social objectives."
     required_fields: ["system_flag"]
@@ -137,7 +158,8 @@ modules:
   - name: justice-rule-of-law
     path: ./modules/justice-rule-of-law/MODULE.md
     references: ./modules/justice-rule-of-law/references.md
-    triggers: ["justice", "rule of law", "judicial independence", "courts", "judiciary", "court backlog", "access to justice", "legal aid", "prosecution", "public prosecutor", "criminal justice", "prisons", "detention", "pre-trial detention", "commercial courts", "insolvency", "contract enforcement", "arbitration", "ADR", "administrative courts", "judicial review", "ombudsman", "legal reform", "judicial corruption", "customary justice", "transitional justice", "truth commission", "enforcement of judgments", "legal profession", "bar association"]
+    triggers: ["justice", "rule of law", "judicial independence", "courts", "judiciary", "court backlog", "access to justice", "legal aid", "prosecution", "public prosecutor", "criminal justice", "prisons", "detention", "pre-trial detention", "commercial courts", "insolvency", "contract enforcement", "arbitration", "ADR", "administrative courts", "judicial review", "ombudsman", "legal reform", "judicial corruption", "customary justice", "transitional justice", "truth commission", "enforcement of judgments", "legal profession", "bar association", "حاکمیت قانون", "قوه قضاییه", "دادرسی"]
+    user_description: "استقلال قضایی، حاکمیت قانون و دسترسی به عدالت را می‌سنجد."
     owned_tags: ["JUDICIAL_INDEPENDENCE_WEAK", "COURT_CAPACITY_AND_DELAY", "ACCESS_TO_JUSTICE_BARRIER", "LEGAL_AID_GAP", "PROSECUTION_AND_INVESTIGATION_WEAK", "PRISON_AND_DETENTION_CONDITIONS", "COMMERCIAL_JUSTICE_DEFICIT", "ADMINISTRATIVE_JUSTICE_GAP", "LEGAL_FRAMEWORK_QUALITY_WEAK", "CORRUPTION_IN_JUSTICE", "CUSTOMARY_AND_INFORMAL_JUSTICE_UNGOVERNED", "GENDER_AND_VULNERABLE_GROUPS_JUSTICE_GAP", "ENFORCEMENT_OF_JUDGMENTS_WEAK", "LEGAL_PROFESSION_AND_EDUCATION_GAP", "TRANSITIONAL_JUSTICE_UNRESOLVED"]
     digest: "Tests judicial independence and capacity, court access and delay, legal aid, prosecution and investigation, prison conditions, commercial and administrative justice, legal framework quality, corruption, customary justice, gender and vulnerable groups, enforcement, legal profession and transitional justice against the plan's governance, investment, human-rights and social objectives."
     required_fields: ["system_flag"]
@@ -145,7 +167,8 @@ modules:
   - name: counterterrorism-organized-crime
     path: ./modules/counterterrorism-organized-crime/MODULE.md
     references: ./modules/counterterrorism-organized-crime/references.md
-    triggers: ["counterterrorism", "counter-terrorism", "terrorism", "terrorist", "terrorist financing", "AML", "CFT", "anti-money laundering", "FATF", "FIU", "UNSCR 1267", "UNSCR 1373", "foreign fighters", "radicalization", "CVE", "deradicalization", "reintegration", "organized crime", "transnational organized crime", "UNTOC", "Palermo Convention", "narcotics", "drug trafficking", "human trafficking", "migrant smuggling", "extortion", "wildlife trafficking", "counterfeit", "illegal mining", "state capture", "asset recovery", "confiscation", "witness protection", "Interpol", "Europol", "Afripol", "crime-terror nexus"]
+    triggers: ["counterterrorism", "counter-terrorism", "terrorism", "terrorist", "terrorist financing", "AML", "CFT", "anti-money laundering", "FATF", "FIU", "UNSCR 1267", "UNSCR 1373", "foreign fighters", "radicalization", "CVE", "deradicalization", "reintegration", "organized crime", "transnational organized crime", "UNTOC", "Palermo Convention", "narcotics", "drug trafficking", "human trafficking", "migrant smuggling", "extortion", "wildlife trafficking", "counterfeit", "illegal mining", "state capture", "asset recovery", "confiscation", "witness protection", "Interpol", "Europol", "Afripol", "crime-terror nexus", "پول‌شویی", "قاچاق", "جرم سازمان‌یافته", "تروریسم"]
+    user_description: "تروریسم، جرم سازمان‌یافته و پول‌شویی را بررسی می‌کند."
     owned_tags: ["TERRORIST_THREAT_UNDERASSESSED", "CT_LEGAL_FRAMEWORK_WEAK", "CT_FINANCING_AND_AML_GAP", "INTELLIGENCE_AND_LE_CAPACITY_WEAK", "BORDER_AND_TRAVEL_SECURITY_GAP", "RADICALIZATION_AND_CVE_WEAK", "ORGANIZED_CRIME_MARKET_UNMAPPED", "OC_AND_STATE_CAPTURE_RISK", "CRIMINAL_JUSTICE_RESPONSE_WEAK", "ASSET_RECOVERY_AND_SANCTIONS_GAP", "HUMAN_RIGHTS_AND_CT_EXCESS_RISK", "INTERNATIONAL_COOPERATION_GAP", "PREVENTION_AND_REINTEGRATION_GAP", "NEXUS_TERRORISM_OC", "NARRATIVE_AND_STRATEGIC_COMMUNICATION_WEAK"]
     digest: "Tests terrorist threat assessment, CT legal framework, terrorist financing and AML/CFT, intelligence and law-enforcement capacity, border and travel security, radicalization and CVE, organized-crime markets, state capture, criminal-justice response, asset recovery and sanctions, human-rights safeguards, international cooperation, prevention and reintegration, crime-terror nexus and strategic communication."
     required_fields: ["system_flag"]
@@ -153,7 +176,8 @@ modules:
   - name: humanitarian-response
     path: ./modules/humanitarian-response/MODULE.md
     references: ./modules/humanitarian-response/references.md
-    triggers: ["humanitarian", "humanitarian response", "humanitarian crisis", "disaster response", "disaster management", "emergency response", "needs assessment", "MIRA", "IPC", "INFORM", "cluster system", "OCHA", "humanitarian coordination", "humanitarian access", "protection of civilians", "IDP", "refugee", "displacement", "shelter", "NFI", "camp management", "CCCM", "WASH", "emergency health", "food assistance", "nutrition", "CMAM", "logistics cluster", "localization", "Grand Bargain", "CERF", "CBPF", "humanitarian principles", "PSEA", "early recovery", "AAP", "accountability to affected populations", "Sphere Standards", "IHL", "humanitarian notification", "deconfliction"]
+    triggers: ["humanitarian", "humanitarian response", "humanitarian crisis", "disaster response", "disaster management", "emergency response", "needs assessment", "MIRA", "IPC", "INFORM", "cluster system", "OCHA", "humanitarian coordination", "humanitarian access", "protection of civilians", "IDP", "refugee", "displacement", "shelter", "NFI", "camp management", "CCCM", "WASH", "emergency health", "food assistance", "nutrition", "CMAM", "logistics cluster", "localization", "Grand Bargain", "CERF", "CBPF", "humanitarian principles", "PSEA", "early recovery", "AAP", "accountability to affected populations", "Sphere Standards", "IHL", "humanitarian notification", "deconfliction", "امداد", "آوارگان", "بحران انسانی"]
+    user_description: "پاسخ بشردوستانه، امداد و آوارگی را ارزیابی می‌کند."
     owned_tags: ["HUMANITARIAN_NEEDS_UNASSESSED", "COORDINATION_ARCHITECTURE_WEAK", "HUMANITARIAN_ACCESS_CONSTRAINED", "PROTECTION_OF_CIVILIANS_GAP", "DISPLACEMENT_AND_SHELTER_GAP", "HEALTH_AND_WASH_EMERGENCY_GAP", "FOOD_AND_NUTRITION_RESPONSE_WEAK", "LOGISTICS_AND_SUPPLY_CHAIN_GAP", "LOCALIZATION_AND_PARTNERSHIP_WEAK", "FUNDING_AND_RESOURCE_GAP", "HUMANITARIAN_PRINCIPLES_AT_RISK", "PROTECTION_FROM_SEXUAL_EXPLOITATION_AND_ABUSE_GAP", "EARLY_RECOVERY_AND_TRANSITION_GAP", "DATA_AND_INFORMATION_MANAGEMENT_WEAK", "ACCOUNTABILITY_TO_AFFECTED_POPULATIONS_WEAK"]
     digest: "Tests humanitarian needs assessment, coordination architecture, access, protection of civilians, displacement and shelter, health and WASH, food and nutrition, logistics, localization, funding, humanitarian principles, PSEA, early recovery, data and accountability against the plan's crisis, social, security and fiscal objectives."
     required_fields: ["system_flag"]
@@ -163,7 +187,8 @@ modules:
   - name: tourism
     path: ./modules/tourism/MODULE.md
     references: ./modules/tourism/references.md
-    triggers: ["tourism", "tourist", "visitor", "arrivals", "receipts", "destination", "DMO", "destination management", "carrying capacity", "overtourism", "heritage tourism", "cultural tourism", "eco-tourism", "sustainable tourism", "visa policy", "air connectivity", "open skies", "cruise", "accommodation", "short-term rental", "seasonality", "tourism satellite account", "TSA", "UNWTO", "WTTC", "Travel and Tourism Competitiveness"]
+    triggers: ["tourism", "tourist", "visitor", "arrivals", "receipts", "destination", "DMO", "destination management", "carrying capacity", "overtourism", "heritage tourism", "cultural tourism", "eco-tourism", "sustainable tourism", "visa policy", "air connectivity", "open skies", "cruise", "accommodation", "short-term rental", "seasonality", "tourism satellite account", "TSA", "UNWTO", "WTTC", "Travel and Tourism Competitiveness", "گردشگری", "توریسم"]
+    user_description: "سیاست گردشگری و درآمد و اثر آن را بررسی می‌کند."
     owned_tags: ["DEMAND_AND_SOURCE_CONCENTRATION", "CARRYING_CAPACITY_EXCEEDED", "DESTINATION_INFRASTRUCTURE_GAP", "DESTINATION_COMPETITIVENESS_WEAK", "HERITAGE_AND_ENVIRONMENT_DEGRADED", "VISA_AND_CONNECTIVITY_CONSTRAINT", "SEASONALITY_AND_LABOR_PRECARITY", "CRISIS_RESILIENCE_GAP", "FISCAL_AND_FX_CONTRIBUTION_OVERSTATED", "REGIONAL_AND_INCLUSIVE_DEVELOPMENT_GAP", "GOVERNANCE_AND_COORDINATION_WEAK", "TOURISM_DATA_AND_STATISTICS_GAP", "OVERTOURISM_AND_RESIDENT_BACKLASH"]
     digest: "Tests tourism demand and source-market concentration, carrying capacity, destination infrastructure and competitiveness, heritage and environment, visa and connectivity, seasonality and labor, crisis resilience, fiscal and FX contribution, regional and inclusive development, governance, data, and overtourism."
     required_fields: ["system_flag"]
@@ -171,7 +196,8 @@ modules:
   - name: intellectual-property
     path: ./modules/intellectual-property/MODULE.md
     references: ./modules/intellectual-property/references.md
-    triggers: ["intellectual property", "IP", "patent", "trademark", "copyright", "trade secret", "design", "geographical indication", "GI", "TRIPS", "WIPO", "PCT", "Madrid", "Berne", "Paris Convention", "compulsory licensing", "parallel import", "data exclusivity", "patent term extension", "technology transfer", "licensing", "patent pool", "Medicines Patent Pool", "access to medicines", "TRIPS waiver", "traditional knowledge", "genetic resources", "Nagoya Protocol", "folklore", "UPOV", "plant variety", "farmers rights", "IP enforcement", "counterfeit", "IP office", "IP education"]
+    triggers: ["intellectual property", "IP", "patent", "trademark", "copyright", "trade secret", "design", "geographical indication", "GI", "TRIPS", "WIPO", "PCT", "Madrid", "Berne", "Paris Convention", "compulsory licensing", "parallel import", "data exclusivity", "patent term extension", "technology transfer", "licensing", "patent pool", "Medicines Patent Pool", "access to medicines", "TRIPS waiver", "traditional knowledge", "genetic resources", "Nagoya Protocol", "folklore", "UPOV", "plant variety", "farmers rights", "IP enforcement", "counterfeit", "IP office", "IP education", "مالکیت فکری", "پتنت", "انتقال فناوری"]
+    user_description: "مالکیت فکری، ثبت اختراع و انتقال فناوری را بررسی می‌کند."
     owned_tags: ["IP_LEGAL_FRAMEWORK_WEAK", "IP_OFFICE_CAPACITY_WEAK", "IP_ENFORCEMENT_AND_COURTS_GAP", "TRIPS_FLEXIBILITY_UNUSED", "FTA_IP_PLUS_OBLIGATIONS_BURDEN", "TECHNOLOGY_TRANSFER_AND_LICENSING_GAP", "ACCESS_TO_MEDICINES_IP_GAP", "TRADITIONAL_KNOWLEDGE_AND_GR_GAP", "GEOGRAPHICAL_INDICATIONS_WEAK", "DIGITAL_AND_AI_IP_GAP", "IP_AND_COMPETITION_MISALIGNMENT", "IP_EDUCATION_AND_AWARENESS_GAP", "IP_DATA_AND_STATISTICS_GAP", "IP_AND_PUBLIC_RESEARCH_MISALIGNMENT", "IP_AND_BIODIVERSITY_AND_FOOD_SECURITY_GAP", "IP_AND_CULTURAL_HERITAGE_GAP"]
     digest: "Tests IP legal framework, IP office capacity, enforcement and courts, TRIPS flexibilities, FTA IP-plus obligations, technology transfer and licensing, access to medicines, traditional knowledge and genetic resources, geographical indications, digital and AI IP, competition, education, data, public research, biodiversity and cultural heritage against the plan's innovation, industrial, health, cultural and trade objectives."
     required_fields: ["system_flag"]
@@ -179,7 +205,8 @@ modules:
   - name: standards-metrology
     path: ./modules/standards-metrology/MODULE.md
     references: ./modules/standards-metrology/references.md
-    triggers: ["standards", "metrology", "accreditation", "conformity assessment", "NQI", "quality infrastructure", "ISO", "IEC", "ITU", "Codex", "TBT", "technical barriers to trade", "SPS", "food safety", "laboratory", "testing", "certification", "inspection", "calibration", "traceability", "legal metrology", "BIPM", "OIML", "ILAC", "IAF", "mutual recognition", "MRA", "equivalence", "CE marking", "product safety", "market surveillance", "standards adoption", "ISO 17025", "ISO 27001", "ISO 14064", "GHG Protocol", "GS1", "due diligence standards"]
+    triggers: ["standards", "metrology", "accreditation", "conformity assessment", "NQI", "quality infrastructure", "ISO", "IEC", "ITU", "Codex", "TBT", "technical barriers to trade", "SPS", "food safety", "laboratory", "testing", "certification", "inspection", "calibration", "traceability", "legal metrology", "BIPM", "OIML", "ILAC", "IAF", "mutual recognition", "MRA", "equivalence", "CE marking", "product safety", "market surveillance", "standards adoption", "ISO 17025", "ISO 27001", "ISO 14064", "GHG Protocol", "GS1", "due diligence standards", "استاندارد", "کیفیت", "اندازه‌شناسی"]
+    user_description: "استاندارد، کیفیت و اندازه‌شناسی را بررسی می‌کند."
     owned_tags: ["NQI_GOVERNANCE_FRAGMENTED", "STANDARDS_DEVELOPMENT_AND_ADOPTION_GAP", "METROLOGY_CAPACITY_WEAK", "ACCREDITATION_AND_CONFORMITY_ASSESSMENT_GAP", "TESTING_AND_LABORATORY_CAPACITY_WEAK", "TBT_AND_MARKET_ACCESS_RISK", "FOOD_SAFETY_AND_SPS_GAP", "HEALTH_AND_PHARMA_QUALITY_GAP", "ENVIRONMENTAL_AND_CLIMATE_STANDARDS_GAP", "CONSUMER_PRODUCT_SAFETY_GAP", "DIGITAL_AND_CYBER_STANDARDS_GAP", "TRACEABILITY_AND_SUPPLY_CHAIN_STANDARDS_GAP", "MUTUAL_RECOGNITION_AND_EQUIVALENCE_GAP", "NQI_WORKFORCE_AND_RESEARCH_GAP", "STANDARDS_DATA_AND_DIGITALIZATION_GAP"]
     digest: "Tests NQI governance, standards development and adoption, metrology, accreditation and conformity assessment, testing and laboratory capacity, TBT and market access, food safety and SPS, health and pharma quality, environmental and climate standards, consumer product safety, digital and cyber standards, traceability, mutual recognition and equivalence, workforce and research, and data/digitalization."
     required_fields: ["system_flag"]
@@ -187,7 +214,8 @@ modules:
   - name: financial-inclusion-insurance
     path: ./modules/financial-inclusion-insurance/MODULE.md
     references: ./modules/financial-inclusion-insurance/references.md
-    triggers: ["financial inclusion", "account ownership", "unbanked", "banked", "Findex", "mobile money", "digital financial services", "DFS", "fintech", "agent network", "MSME finance", "SME finance", "credit registry", "credit bureau", "secured transactions", "collateral registry", "payments", "RTGS", "ACH", "remittances", "cross-border payments", "insurance", "insurance penetration", "microinsurance", "index insurance", "agricultural insurance", "catastrophe risk pool", "consumer protection", "market conduct", "over-indebtedness", "financial literacy", "financial capability", "SACCO", "ROSCA", "VSLS", "gender gap in finance", "rural finance", "national financial inclusion strategy", "NFIS", "interoperability", "open banking"]
+    triggers: ["financial inclusion", "account ownership", "unbanked", "banked", "Findex", "mobile money", "digital financial services", "DFS", "fintech", "agent network", "MSME finance", "SME finance", "credit registry", "credit bureau", "secured transactions", "collateral registry", "payments", "RTGS", "ACH", "remittances", "cross-border payments", "insurance", "insurance penetration", "microinsurance", "index insurance", "agricultural insurance", "catastrophe risk pool", "consumer protection", "market conduct", "over-indebtedness", "financial literacy", "financial capability", "SACCO", "ROSCA", "VSLS", "gender gap in finance", "rural finance", "national financial inclusion strategy", "NFIS", "interoperability", "open banking", "شمول مالی", "بیمه", "خرد مالی"]
+    user_description: "دسترسی مالی، بیمه و خرد‌مالی را ارزیابی می‌کند."
     owned_tags: ["ACCOUNT_OWNERSHIP_AND_USAGE_GAP", "DIGITAL_FINANCIAL_SERVICES_IMMATURE", "MSME_FINANCE_GAP", "CREDIT_INFRASTRUCTURE_WEAK", "PAYMENTS_INFRASTRUCTURE_GAP", "INSURANCE_PENETRATION_AND_PROTECTION_GAP", "AGRICULTURAL_AND_CLIMATE_INSURANCE_GAP", "CONSUMER_PROTECTION_AND_MARKET_CONDUCT_GAP", "FINANCIAL_CAPABILITY_AND_LITERACY_GAP", "GENDER_AND_RURAL_INCLUSION_GAP", "INFORMAL_AND_SACCO_SECTOR_UNGOVERNED", "FINANCIAL_INCLUSION_DATA_AND_STRATEGY_GAP", "DFS_INTEROPERABILITY_AND_COMPETITION_GAP", "FRAUD_AND_CYBER_RISK_IN_DFS", "INSURANCE_SUPERVISION_AND_CAPACITY_GAP"]
     digest: "Tests account ownership and usage, digital financial services, MSME finance, credit infrastructure, payments, insurance penetration and protection gaps, agricultural and climate insurance, consumer protection, financial capability, gender and rural inclusion, informal sector, data and strategy, DFS interoperability, fraud and cyber risk, and insurance supervision against the plan's development, poverty, resilience and financial-stability objectives."
     required_fields: ["system_flag"]
@@ -195,7 +223,8 @@ modules:
   - name: social-protection
     path: ./modules/social-protection/MODULE.md
     references: ./modules/social-protection/references.md
-    triggers: ["social protection", "social assistance", "cash transfer", "conditional cash transfer", "CCT", "food assistance", "school feeding", "public works", "workfare", "social insurance", "pension", "social pension", "health insurance", "unemployment insurance", "work injury", "maternity benefit", "targeting", "proxy means test", "PMT", "social registry", "G2P", "shock-responsive social protection", "adaptive social protection", "disability benefit", "child grant", "child protection", "informality", "portability", "social safety net", "social security", "ILO Social Protection Floors", "SPF", "graduation", "BRAC graduation"]
+    triggers: ["social protection", "social assistance", "cash transfer", "conditional cash transfer", "CCT", "food assistance", "school feeding", "public works", "workfare", "social insurance", "pension", "social pension", "health insurance", "unemployment insurance", "work injury", "maternity benefit", "targeting", "proxy means test", "PMT", "social registry", "G2P", "shock-responsive social protection", "adaptive social protection", "disability benefit", "child grant", "child protection", "informality", "portability", "social safety net", "social security", "ILO Social Protection Floors", "SPF", "graduation", "BRAC graduation", "رفاه", "حمایت اجتماعی", "یارانه نقدی", "بازنشستگی"]
+    user_description: "یارانهٔ نقدی، رفاه اجتماعی و شبکهٔ حمایتی را بررسی می‌کند."
     owned_tags: ["SOCIAL_ASSISTANCE_COVERAGE_GAP", "SOCIAL_INSURANCE_COVERAGE_GAP", "PENSION_ADEQUACY_AND_SUSTAINABILITY_RISK", "TARGETING_AND_ELIGIBILITY_WEAK", "DELIVERY_AND_PAYMENT_SYSTEMS_WEAK", "SHOCK_RESPONSIVE_SOCIAL_PROTECTION_GAP", "DISABILITY_AND_CHILD_PROTECTION_GAP", "INFORMALITY_AND_PORTABILITY_GAP", "FINANCING_AND_FISCAL_SPACE_GAP", "GENDER_AND_LIFECYCLE_GAP", "SOCIAL_PROTECTION_GOVERNANCE_FRAGMENTED", "BENEFIT_INTEGRITY_AND_FRAUD_RISK", "SOCIAL_PROTECTION_DATA_AND_MIS_GAP", "GRADUATION_AND_EXIT_STRATEGY_GAP", "SOCIAL_CONTRACT_AND_POLITICAL_SUSTAINABILITY_GAP"]
     digest: "Tests social assistance coverage, social insurance coverage, pension adequacy and sustainability, targeting and eligibility, delivery and payment systems, shock responsiveness, disability and child protection, informality and portability, financing and fiscal space, gender and lifecycle gaps, governance, benefit integrity, data and MIS, graduation and exit, and political sustainability against the plan's poverty, resilience, labor, demographic and fiscal objectives."
     required_fields: ["system_flag"]
@@ -203,7 +232,8 @@ modules:
   - name: rural-development
     path: ./modules/rural-development/MODULE.md
     references: ./modules/rural-development/references.md
-    triggers: ["rural development", "rural poverty", "rural livelihoods", "rural infrastructure", "rural roads", "rural electrification", "rural connectivity", "non-farm economy", "rural non-farm", "value chain", "market access", "smallholder", "cooperative", "producer organization", "contract farming", "outgrower", "rural finance", "rural credit", "extension services", "agricultural extension", "rural-urban linkages", "remittances", "rural governance", "community institutions", "water user association", "agrarian reform", "land concentration", "landlessness", "urban bias", "rural services", "rural health", "rural education", "rural security", "rural conflict"]
+    triggers: ["rural development", "rural poverty", "rural livelihoods", "rural infrastructure", "rural roads", "rural electrification", "rural connectivity", "non-farm economy", "rural non-farm", "value chain", "market access", "smallholder", "cooperative", "producer organization", "contract farming", "outgrower", "rural finance", "rural credit", "extension services", "agricultural extension", "rural-urban linkages", "remittances", "rural governance", "community institutions", "water user association", "agrarian reform", "land concentration", "landlessness", "urban bias", "rural services", "rural health", "rural education", "rural security", "rural conflict", "روستا", "توسعه روستایی"]
+    user_description: "توسعهٔ روستایی و معیشت روستا را بررسی می‌کند."
     owned_tags: ["RURAL_POVERTY_AND_LIVELIHOOD_GAP", "LAND_TENURE_AND_AGRARIAN_STRUCTURE_GAP", "RURAL_INFRASTRUCTURE_DEFICIT", "NON_FARM_RURAL_ECONOMY_WEAK", "VALUE_CHAIN_AND_MARKET_ACCESS_GAP", "RURAL_FINANCE_AND_EXTENSION_GAP", "RURAL_URBAN_LINKAGES_AND_MIGRATION_GAP", "RURAL_GOVERNANCE_AND_COMMUNITY_INSTITUTIONS_WEAK", "CLIMATE_AND_ENVIRONMENTAL_VULNERABILITY_IN_RURAL_AREAS", "GENDER_AND_YOUTH_RURAL_EXCLUSION", "RURAL_SERVICE_DELIVERY_GAP", "RURAL_DATA_AND_STATISTICS_GAP", "URBAN_BIAS_AND_POLICY_DISTORTION", "RURAL_SECURITY_AND_CONFLICT_EXPOSURE"]
     digest: "Tests rural poverty and livelihoods, land tenure and agrarian structure, rural infrastructure, non-farm economy, value chains and market access, rural finance and extension, rural-urban linkages and migration, rural governance, climate and environmental vulnerability, gender and youth exclusion, rural services, rural data, urban bias and rural security against the plan's poverty, food, employment, cohesion and territorial objectives."
     required_fields: ["system_flag"]
@@ -211,7 +241,8 @@ modules:
   - name: media-policy
     path: ./modules/media-policy/MODULE.md
     references: ./modules/media-policy/references.md
-    triggers: ["media policy", "media", "press", "press freedom", "journalist", "journalism", "public service broadcasting", "PSB", "BBC", "state media", "media ownership", "media pluralism", "media concentration", "advertising", "media viability", "broadcasting", "spectrum", "must-carry", "digital switchover", "online platform", "platform governance", "intermediary liability", "content moderation", "DSA", "Digital Services Act", "Section 230", "disinformation", "misinformation", "information integrity", "fact-checking", "media literacy", "MIL", "political advertising", "elections media", "minority media", "community media", "media resilience", "media transparency", "Pegasus", "surveillance of journalists"]
+    triggers: ["media policy", "media", "press", "press freedom", "journalist", "journalism", "public service broadcasting", "PSB", "BBC", "state media", "media ownership", "media pluralism", "media concentration", "advertising", "media viability", "broadcasting", "spectrum", "must-carry", "digital switchover", "online platform", "platform governance", "intermediary liability", "content moderation", "DSA", "Digital Services Act", "Section 230", "disinformation", "misinformation", "information integrity", "fact-checking", "media literacy", "MIL", "political advertising", "elections media", "minority media", "community media", "media resilience", "media transparency", "Pegasus", "surveillance of journalists", "رسانه", "صداوسیما", "آزادی بیان"]
+    user_description: "سیاست رسانه، آزادی بیان و تنظیم‌گری رسانه را بررسی می‌کند."
     owned_tags: ["MEDIA_PLURALISM_AND_OWNERSHIP_CONCENTRATION", "PUBLIC_SERVICE_BROADCASTING_WEAK", "PRESS_FREEDOM_AND_JOURNALIST_SAFETY_GAP", "MEDIA_VIABILITY_AND_ADVERTISING_DISTORTION", "BROADCASTING_AND_SPECTRUM_GOVERNANCE_GAP", "ONLINE_PLATFORM_GOVERNANCE_GAP", "DISINFORMATION_AND_INFORMATION_INTEGRITY_WEAK", "MEDIA_LITERACY_AND_CRITICAL_THINKING_GAP", "JOURNALISM_AND_MEDIA_WORKFORCE_GAP", "MEDIA_AND_ELECTIONS_INTEGRITY_GAP", "MINORITY_AND_LANGUAGE_MEDIA_GAP", "SAFETY_AND_RESILIENCE_OF_MEDIA_INFRASTRUCTURE_GAP", "STATE_MEDIA_AND_PROPAGANDA_RISK", "MEDIA_DATA_AND_MARKET_TRANSPARENCY_GAP", "CROSS_BORDER_MEDIA_AND_INFORMATION_FLOW_RISK"]
     digest: "Tests media pluralism and ownership, public-service broadcasting, press freedom and journalist safety, media viability, broadcasting and spectrum, online platform governance, disinformation and information integrity, media literacy, journalism workforce, elections integrity, minority media, infrastructure resilience, state media, transparency and cross-border flows against the plan's governance, security, social-cohesion and public-diplomacy objectives."
     required_fields: ["system_flag"]
@@ -219,7 +250,8 @@ modules:
   - name: cultural-heritage
     path: ./modules/cultural-heritage/MODULE.md
     references: ./modules/cultural-heritage/references.md
-    triggers: ["cultural heritage", "heritage", "world heritage", "UNESCO", "archaeology", "archaeological site", "museum", "archive", "intangible heritage", "tangible heritage", "antiquities", "manuscript", "illicit trafficking", "repatriation", "restitution", "looting", "Hague Convention", "1970 Convention", "1972 Convention", "2003 Convention", "underwater heritage", "conservation", "restoration", "site management", "provenance", "cultural property", "indigenous heritage"]
+    triggers: ["cultural heritage", "heritage", "world heritage", "UNESCO", "archaeology", "archaeological site", "museum", "archive", "intangible heritage", "tangible heritage", "antiquities", "manuscript", "illicit trafficking", "repatriation", "restitution", "looting", "Hague Convention", "1970 Convention", "1972 Convention", "2003 Convention", "underwater heritage", "conservation", "restoration", "site management", "provenance", "cultural property", "indigenous heritage", "میراث فرهنگی", "آثار تاریخی"]
+    user_description: "میراث فرهنگی و حفاظت از آن را بررسی می‌کند."
     owned_tags: ["HERITAGE_INVENTORY_ABSENT", "LEGAL_PROTECTION_WEAK", "MUSEUM_AND_ARCHIVE_CAPACITY_WEAK", "ARCHAEOLOGICAL_HERITAGE_THREATENED", "INTANGIBLE_HERITAGE_NEGLECTED", "ILLICIT_TRAFFICKING_EXPOSURE", "HERITAGE_FINANCE_GAP", "TOURISM_PRESSURE_ON_HERITAGE", "HERITAGE_IN_CONFLICT_AND_DISASTER", "REPATRIATION_AND_RESTITUTION_UNRESOLVED", "COMMUNITY_AND_INDIGENOUS_RIGHTS_GAP", "HERITAGE_GOVERNANCE_FRAGMENTED", "DATA_AND_RISK_MONITORING_WEAK", "UNESCO_AND_INTERNATIONAL_ALIGNMENT_GAP", "HERITAGE_EDUCATION_AND_TRANSMISSION_WEAK"]
     digest: "Tests heritage inventory, legal protection, museum and archive capacity, archaeological heritage, intangible heritage, illicit trafficking, finance, tourism pressure, conflict and disaster exposure, repatriation, community and indigenous rights, governance, data and monitoring, UNESCO alignment and education against the plan's identity, tourism, development and diplomatic objectives."
     required_fields: ["system_flag"]
@@ -229,7 +261,8 @@ modules:
   - name: arctic-antarctic-policy
     path: ./modules/arctic-antarctic-policy/MODULE.md
     references: ./modules/arctic-antarctic-policy/references.md
-    triggers: ["Arctic", "Antarctic", "polar", "Arctic Council", "Antarctic Treaty", "Svalbard", "Northern Sea Route", "Northwest Passage", "icebreaker", "permafrost", "sea ice", "polar research", "Arctic science", "Antarctic science", "CCAMLR", "Madrid Protocol", "UNCLOS Article 234", "Polar Code", "Indigenous peoples of the Arctic", "Inuit", "Sámi", "Nenets", "Arctic sovereignty", "Arctic shipping", "polar tourism", "Antarctic tourism", "Arctic fisheries", "polar geopolitics", "Polar Silk Road", "Arctic militarization", "polar governance"]
+    triggers: ["Arctic", "Antarctic", "polar", "Arctic Council", "Antarctic Treaty", "Svalbard", "Northern Sea Route", "Northwest Passage", "icebreaker", "permafrost", "sea ice", "polar research", "Arctic science", "Antarctic science", "CCAMLR", "Madrid Protocol", "UNCLOS Article 234", "Polar Code", "Indigenous peoples of the Arctic", "Inuit", "Sámi", "Nenets", "Arctic sovereignty", "Arctic shipping", "polar tourism", "Antarctic tourism", "Arctic fisheries", "polar geopolitics", "Polar Silk Road", "Arctic militarization", "polar governance", "قطب شمال", "قطب جنوب"]
+    user_description: "سیاست مناطق قطبی را بررسی می‌کند."
     owned_tags: ["POLAR_GOVERNANCE_AND_LEGAL_FRAMEWORK_GAP", "SOVEREIGNTY_AND_CLAIMS_UNCLEAR", "SCIENTIFIC_PRESENCE_AND_RESEARCH_CAPACITY_WEAK", "ENVIRONMENTAL_PROTECTION_AND_ECOSYSTEM_GAP", "SHIPPING_AND_INFRASTRUCTURE_DEPENDENCY", "RESOURCE_EXTRACTION_AND_ENVIRONMENTAL_RISK", "INDIGENOUS_AND_COMMUNITY_RIGHTS_GAP", "SEARCH_AND_RESCUE_AND_EMERGENCY_RESPONSE_GAP", "MILITARY_AND_STRATEGIC_PRESENCE_RISK", "ARCTIC_COUNCIL_AND_COOPERATION_ENGAGEMENT_GAP", "CLIMATE_AND_PERMAFROST_IMPACT_GAP", "POLAR_DATA_AND_MONITORING_GAP", "POLAR_TOURISM_AND_SAFETY_GAP", "FOREIGN_POLAR_PRESENCE_AND_INFLUENCE_RISK", "POLAR_FISHERIES_AND_LIVING_RESOURCES_GAP", "INDIGENOUS_KNOWLEDGE_AND_CO_PRODUCTION_GAP"]
     digest: "Tests polar governance and legal frameworks, sovereignty and claims, scientific presence, environmental protection, shipping and infrastructure, resource extraction, Indigenous and community rights, search-and-rescue, military/strategic presence, Arctic Council and cooperation, climate and permafrost, polar data, tourism, foreign polar presence, fisheries and Indigenous knowledge against the plan's sovereignty, security, scientific, environmental and diplomatic objectives."
     required_fields: ["system_flag"]
@@ -237,7 +270,8 @@ modules:
   - name: sports-policy
     path: ./modules/sports-policy/MODULE.md
     references: ./modules/sports-policy/references.md
-    triggers: ["sports policy", "sports", "sport", "Olympics", "Olympic", "FIFA", "World Cup", "Commonwealth Games", "Asian Games", "mega-event", "stadium", "sports infrastructure", "elite sport", "high performance", "grassroots sport", "community sport", "school sport", "physical education", "PE", "sports economy", "sports industry", "sports tourism", "sports betting", "match-fixing", "anti-doping", "WADA", "NADO", "safeguarding", "athlete welfare", "sports diplomacy", "sports boycott", "Paralympics", "disability sport", "women in sport", "sports governance", "national Olympic committee", "NOC", "sports federation", "sports satellite account"]
+    triggers: ["sports policy", "sports", "sport", "Olympics", "Olympic", "FIFA", "World Cup", "Commonwealth Games", "Asian Games", "mega-event", "stadium", "sports infrastructure", "elite sport", "high performance", "grassroots sport", "community sport", "school sport", "physical education", "PE", "sports economy", "sports industry", "sports tourism", "sports betting", "match-fixing", "anti-doping", "WADA", "NADO", "safeguarding", "athlete welfare", "sports diplomacy", "sports boycott", "Paralympics", "disability sport", "women in sport", "sports governance", "national Olympic committee", "NOC", "sports federation", "sports satellite account", "ورزش", "فوتبال", "المپیک"]
+    user_description: "سیاست ورزش و رویدادهای ورزشی را بررسی می‌کند."
     owned_tags: ["SPORTS_GOVERNANCE_AND_INTEGRITY_GAP", "ANTI_DOPING_AND_CLEAN_SPORT_GAP", "MEGA_EVENT_HOSTING_AND_LEGACY_RISK", "SPORTS_INFRASTRUCTURE_AND_ACCESS_GAP", "ELITE_SPORT_AND_HIGH_PERFORMANCE_PATHWAY_WEAK", "GRASSROOTS_AND_COMMUNITY_SPORT_GAP", "SPORTS_ECONOMY_AND_INDUSTRY_DEVELOPMENT_GAP", "SPORTS_AND_SOCIAL_COHESION_WEAK", "SPORTS_DIPLOMACY_AND_SOFT_POWER_GAP", "SAFEGUARDING_AND_ATHLETE_WELFARE_GAP", "SPORTS_BETTING_AND_INTEGRITY_RISK", "SPORTS_GENDER_AND_INCLUSION_GAP", "SPORTS_AND_PUBLIC_HEALTH_LINK_GAP", "SPORTS_DATA_AND_EVIDENCE_GAP", "SPORTS_FACILITY_AND_EVENT_SAFETY_GAP", "SPORTS_AND_EDUCATION_LINK_GAP"]
     digest: "Tests sports governance and integrity, anti-doping, mega-event hosting and legacy, infrastructure and access, elite pathways, grassroots sport, sports economy, social cohesion, sports diplomacy, safeguarding, betting integrity, gender and inclusion, public-health link, data, facility safety, and education link against the plan's health, social, economic and soft-power objectives."
     required_fields: ["system_flag"]
@@ -245,7 +279,8 @@ modules:
   - name: religious-affairs-religious-cohesion
     path: ./modules/religious-affairs-religious-cohesion/MODULE.md
     references: ./modules/religious-affairs-religious-cohesion/references.md
-    triggers: ["religious affairs", "religion", "religious freedom", "freedom of religion", "religious minority", "religious minorities", "blasphemy", "apostasy", "conversion", "proselytism", "religious education", "madrasa", "seminary", "interfaith", "interfaith dialogue", "sectarian", "sectarianism", "Sunni-Shia", "Muslim-Christian", "religious extremism", "religious radicalization", "waqf", "zakat", "sadaqah", "religious endowment", "pilgrimage", "Hajj", "Umrah", "Kumbh Mela", "religious tourism", "religion and state", "secularism", "theocracy", "state religion", "religious law", "personal status law", "sharia", "halakha", "canon law", "religious leadership", "ulama", "imam", "rabbi", "bishop", "religious site", "holy site", "religious media", "religious speech", "hate speech", "religious council", "foreign religious influence"]
+    triggers: ["religious affairs", "religion", "religious freedom", "freedom of religion", "religious minority", "religious minorities", "blasphemy", "apostasy", "conversion", "proselytism", "religious education", "madrasa", "seminary", "interfaith", "interfaith dialogue", "sectarian", "sectarianism", "Sunni-Shia", "Muslim-Christian", "religious extremism", "religious radicalization", "waqf", "zakat", "sadaqah", "religious endowment", "pilgrimage", "Hajj", "Umrah", "Kumbh Mela", "religious tourism", "religion and state", "secularism", "theocracy", "state religion", "religious law", "personal status law", "sharia", "halakha", "canon law", "religious leadership", "ulama", "imam", "rabbi", "bishop", "religious site", "holy site", "religious media", "religious speech", "hate speech", "religious council", "foreign religious influence", "امور دینی", "مذهب", "اوقاف"]
+    user_description: "امور دینی و همزیستی ادیان و مذاهب را بررسی می‌کند."
     owned_tags: ["RELIGIOUS_FREEDOM_AND_LEGAL_FRAMEWORK_GAP", "RELIGIOUS_INSTITUTION_GOVERNANCE_GAP", "RELIGIOUS_EDUCATION_AND_CURRICULUM_RISK", "INTERFAITH_AND_SECTARIAN_TENSION", "RELIGIOUS_EXTREMISM_AND_RADICALIZATION", "RELIGIOUS_MINORITY_AND_BLASPHEMY_APOSTASY_LAWS", "WAQF_AND_RELIGIOUS_FINANCE_GOVERNANCE_GAP", "PILGRIMAGE_AND_RELIGIOUS_TOURISM_GAP", "RELIGION_STATE_RELATIONS_AMBIGUOUS", "RELIGIOUS_LEADERSHIP_AND_CLERICAL_CAPTURE", "GENDER_AND_RELIGIOUS_LAW_DISCRIMINATION", "RELIGIOUS_DATA_AND_CENSUS_GAP", "RELIGIOUS_SITES_AND_HERITAGE_PROTECTION_GAP", "RELIGIOUS_MEDIA_AND_SPEECH_GOVERNANCE_GAP", "DIALOGUE_AND_COHESION_INFRASTRUCTURE_GAP", "FOREIGN_RELIGIOUS_INFLUENCE_AND_SOFT_POWER"]
     digest: "Tests religious freedom and legal framework, religious institution governance, religious education, interfaith and sectarian tension, religious extremism and radicalization, religious minorities and blasphemy/apostasy laws, waqf and religious finance, pilgrimage and religious tourism, religion-state relations, religious leadership, gender and religious law, religious data, religious sites, religious media, dialogue and cohesion infrastructure, and foreign religious influence against the plan's governance, social-cohesion, security and human-rights objectives."
     required_fields: ["system_flag"]
@@ -253,7 +288,8 @@ modules:
   - name: drug-policy
     path: ./modules/drug-policy/MODULE.md
     references: ./modules/drug-policy/references.md
-    triggers: ["drug policy", "drugs", "narcotics", "illicit drugs", "drug trafficking", "drug use", "prevalence", "overdose", "naloxone", "opioid", "opioid substitution therapy", "OST", "methadone", "buprenorphine", "harm reduction", "needle-syringe", "supervised consumption", "drug-checking", "prevention", "treatment", "rehabilitation", "decriminalization", "legalization", "cannabis", "cannabis regulation", "alternative development", "crop substitution", "supply control", "interdiction", "precursor control", "synthetic drugs", "methamphetamine", "fentanyl", "NPS", "UNODC", "INCB", "single convention", "1961 convention", "1988 convention", "drug court", "diversion", "mass incarceration", "drug-related violence", "drug cartels"]
+    triggers: ["drug policy", "drugs", "narcotics", "illicit drugs", "drug trafficking", "drug use", "prevalence", "overdose", "naloxone", "opioid", "opioid substitution therapy", "OST", "methadone", "buprenorphine", "harm reduction", "needle-syringe", "supervised consumption", "drug-checking", "prevention", "treatment", "rehabilitation", "decriminalization", "legalization", "cannabis", "cannabis regulation", "alternative development", "crop substitution", "supply control", "interdiction", "precursor control", "synthetic drugs", "methamphetamine", "fentanyl", "NPS", "UNODC", "INCB", "single convention", "1961 convention", "1988 convention", "drug court", "diversion", "mass incarceration", "drug-related violence", "drug cartels", "مواد مخدر", "اعتیاد", "کاهش آسیب"]
+    user_description: "سیاست مواد مخدر و کاهش آسیب را بررسی می‌کند."
     owned_tags: ["DRUG_MARKET_AND_PREVALENCE_UNMAPPED", "PUBLIC_HEALTH_AND_OVERDOSE_RESPONSE_WEAK", "SUPPLY_CONTROL_AND_LAW_ENFORCEMENT_GAP", "CRIMINAL_JUSTICE_AND_INCARCERATION_RESPONSE", "HARM_REDUCTION_GAP", "PREVENTION_AND_EDUCATION_WEAK", "TREATMENT_AND_REHABILITATION_CAPACITY_GAP", "ALTERNATIVE_DEVELOPMENT_GAP", "INTERNATIONAL_CONVENTION_AND_COOPERATION_GAP", "HUMAN_RIGHTS_AND_DISPROPORTIONATE_ENFORCEMENT_RISK", "PRECURSOR_AND_SYNTHETIC_DRUG_CONTROL_GAP", "DRUG_DATA_AND_EARLY_WARNING_GAP", "GENDER_AND_VULNERABLE_GROUPS_DRUG_POLICY_GAP", "CORRUPTION_AND_STATE_CAPTURE_IN_DRUG_ENFORCEMENT", "LEGAL_REGULATION_AND_CANNABIS_POLICY_AMBIGUITY", "DRUG_RELATED_VIOLENCE_AND_ORGANIZED_CRIME_NEXUS"]
     digest: "Tests drug-market and prevalence, public health and overdose, supply control and law enforcement, criminal justice and incarceration, harm reduction, prevention, treatment, alternative development, international conventions and cooperation, human rights, precursor and synthetic drug control, data and early warning, gender and vulnerable groups, corruption, legal regulation, and violence/OC nexus against the plan's health, security, justice and development objectives."
     required_fields: ["system_flag"]
@@ -261,7 +297,8 @@ modules:
   - name: prisons-corrections
     path: ./modules/prisons-corrections/MODULE.md
     references: ./modules/prisons-corrections/references.md
-    triggers: ["prisons", "corrections", "prison", "detention", "detainees", "pre-trial detention", "remand", "overcrowding", "prison conditions", "Mandela Rules", "Bangkok Rules", "rehabilitation", "reintegration", "recidivism", "reoffending", "prison labor", "vocational training in prison", "alternatives to incarceration", "probation", "parole", "community corrections", "electronic monitoring", "restorative justice", "juvenile justice", "juvenile detention", "prison health", "prison mental health", "prison radicalization", "prison inspection", "OPCAT", "National Preventive Mechanism", "NPM", "community service", "diversion", "through-the-gate"]
+    triggers: ["prisons", "corrections", "prison", "detention", "detainees", "pre-trial detention", "remand", "overcrowding", "prison conditions", "Mandela Rules", "Bangkok Rules", "rehabilitation", "reintegration", "recidivism", "reoffending", "prison labor", "vocational training in prison", "alternatives to incarceration", "probation", "parole", "community corrections", "electronic monitoring", "restorative justice", "juvenile justice", "juvenile detention", "prison health", "prison mental health", "prison radicalization", "prison inspection", "OPCAT", "National Preventive Mechanism", "NPM", "community service", "diversion", "through-the-gate", "زندان", "مجازات جایگزین"]
+    user_description: "زندان، مجازات جایگزین و بازپروری را بررسی می‌کند."
     owned_tags: ["PRISON_OVERCROWDING_AND_CAPACITY_CRISIS", "PRE_TRIAL_DETENTION_OVERUSE", "PRISON_CONDITIONS_AND_DIGNITY_GAP", "REHABILITATION_AND_REINTEGRATION_GAP", "PRISON_LABOR_AND_VOCATIONAL_TRAINING_GAP", "ALTERNATIVES_TO_INCARCERATION_WEAK", "JUVENILE_JUSTICE_GAP", "PRISON_HEALTH_AND_MENTAL_HEALTH_GAP", "PRISON_SECURITY_AND_RADICALIZATION_RISK", "PRISON_GOVERNANCE_AND_STAFFING_WEAK", "COMMUNITY_CORRECTIONS_AND_PROBATION_GAP", "RECIDIVISM_AND_REOFFENDING_UNMEASURED", "PRISON_DATA_AND_INFORMATION_GAP", "GENDER_AND_VULNERABLE_GROUPS_IN_PRISON_GAP", "PRISON_FISCAL_COST_AND_EFFICIENCY_GAP", "PRISON_AND_SOCIAL_REINTEGRATION_LINK_GAP"]
     digest: "Tests prison capacity and overcrowding, pre-trial detention, conditions and dignity, rehabilitation and reintegration, prison labor and vocational training, alternatives to incarceration, juvenile justice, prison health, security and radicalization, governance and staffing, community corrections, recidivism measurement, data, gender and vulnerable groups, fiscal cost, and reintegration linkage against the plan's justice, security, health, labor and human-rights objectives."
     required_fields: ["system_flag"]
@@ -269,7 +306,8 @@ modules:
   - name: elections-democratic-governance
     path: ./modules/elections-democratic-governance/MODULE.md
     references: ./modules/elections-democratic-governance/references.md
-    triggers: ["elections", "electoral", "electoral system", "EMB", "electoral management body", "voter registration", "voter ID", "political parties", "campaign finance", "electoral dispute", "electoral court", "electoral violence", "ballot", "results transmission", "parallel vote tabulation", "PVT", "election observation", "e-voting", "biometric verification", "electoral integrity", "electoral technology", "women in politics", "youth participation", "diaspora voting", "external voting", "democratic governance", "legislature", "opposition", "civil society", "freedom of assembly", "electoral cycle", "post-election transition", "foreign interference", "electoral disinformation"]
+    triggers: ["elections", "electoral", "electoral system", "EMB", "electoral management body", "voter registration", "voter ID", "political parties", "campaign finance", "electoral dispute", "electoral court", "electoral violence", "ballot", "results transmission", "parallel vote tabulation", "PVT", "election observation", "e-voting", "biometric verification", "electoral integrity", "electoral technology", "women in politics", "youth participation", "diaspora voting", "external voting", "democratic governance", "legislature", "opposition", "civil society", "freedom of assembly", "electoral cycle", "post-election transition", "foreign interference", "electoral disinformation", "انتخابات", "مشارکت سیاسی"]
+    user_description: "انتخابات و حکمرانی مشارکتی را بررسی می‌کند."
     owned_tags: ["ELECTORAL_LEGAL_FRAMEWORK_GAP", "EMB_INDEPENDENCE_AND_CAPACITY_WEAK", "VOTER_REGISTRATION_AND_ID_GAP", "PARTY_AND_CAMPAIGN_FINANCE_GAP", "ELECTORAL_DISPUTE_RESOLUTION_WEAK", "ELECTION_SECURITY_AND_INTEGRITY_GAP", "ELECTORAL_OBSERVATION_AND_TECHNOLOGY_GAP", "INCLUSION_OF_WOMEN_YOUTH_MINORITIES_DISABLED_GAP", "DEMOCRATIC_GOVERNANCE_ECOSYSTEM_WEAK", "ELECTORAL_CALENDAR_AND_SEQUENCING_RISK", "POST_ELECTION_TRANSITION_AND_ACCEPTANCE_GAP", "DISINFORMATION_AND_FOREIGN_INTERFERENCE_RISK", "ELECTORAL_DATA_AND_TRANSPARENCY_GAP", "ELECTORAL_COST_AND_FINANCING_GAP", "ELECTORAL_INTEGRITY_AND_LEGITIMACY_PERCEPTION_GAP"]
     digest: "Tests electoral legal framework, EMB independence and capacity, voter registration, party and campaign finance, electoral dispute resolution, election security and integrity, observation and technology, inclusion, democratic governance ecosystem, electoral calendar, post-election transition, disinformation and foreign interference, electoral data, cost, and integrity perception against the plan's legitimacy, stability, governance and international-standing objectives."
     required_fields: ["system_flag"]
@@ -279,7 +317,8 @@ modules:
   - name: arms-control
     path: ./modules/arms-control/MODULE.md
     references: ./modules/arms-control/references.md
-    triggers: ["arms control", "non-proliferation", "NPT", "CWC", "BWC", "MTCR", "NSG", "Australia Group", "Wassenaar", "ATT", "Arms Trade Treaty", "New START", "TPNW", "disarmament", "export controls", "dual-use", "weapons of mass destruction", "WMD", "missile", "UAV", "biosecurity", "biosafety", "UNSCR 1540", "UN Register of Conventional Arms", "arms embargo", "end-user certificate", "verification", "OPCW", "IAEA safeguards", "nuclear-weapon-free zone"]
+    triggers: ["arms control", "non-proliferation", "NPT", "CWC", "BWC", "MTCR", "NSG", "Australia Group", "Wassenaar", "ATT", "Arms Trade Treaty", "New START", "TPNW", "disarmament", "export controls", "dual-use", "weapons of mass destruction", "WMD", "missile", "UAV", "biosecurity", "biosafety", "UNSCR 1540", "UN Register of Conventional Arms", "arms embargo", "end-user certificate", "verification", "OPCW", "IAEA safeguards", "nuclear-weapon-free zone", "کنترل تسلیحات", "منع اشاعه"]
+    user_description: "کنترل تسلیحات و منع اشاعه را بررسی می‌کند."
     owned_tags: ["TREATY_COMPLIANCE_RISK", "TREATY_MEMBERSHIP_GAP", "EXPORT_CONTROL_ALIGNMENT_GAP", "WMD_DUAL_USE_EXPOSURE", "MISSILE_AND_UAV_EXPOSURE", "CONVENTIONAL_ARMS_TRANSFER_RISK", "VERIFICATION_AND_TRANSPARENCY_GAP", "DISARMAMENT_DIPLOMACY_WEAK", "ARMS_CONTROL_REGIME_ALIGNMENT_RISK", "BIOSECURITY_AND_BIOSAFETY_GAP", "SANCTIONS_AND_ARMS_EMBARGO_EXPOSURE"]
     digest: "Tests treaty membership and compliance, export-control alignment, WMD and dual-use exposure, missile/UAV thresholds, conventional arms transfers, verification and transparency, disarmament diplomacy, regime alignment trade-offs, biosecurity and sanctions exposure against the plan's security, diplomatic, trade and technology objectives."
     required_fields: ["system_flag"]
@@ -287,28 +326,32 @@ modules:
   - name: climate-policy
     path: ./modules/climate-policy/MODULE.md
     references: ./modules/climate-policy/references.md
-    triggers: ["climate policy", "NDC", "Paris Agreement", "carbon pricing", "carbon tax", "ETS", "emissions trading", "net zero", "climate adaptation", "climate finance", "green bond", "just transition", "methane", "UNFCCC", "COP", "carbon border adjustment", "CBAM", "emissions accounting"]
+    triggers: ["climate policy", "NDC", "Paris Agreement", "carbon pricing", "carbon tax", "ETS", "emissions trading", "net zero", "climate adaptation", "climate finance", "green bond", "just transition", "methane", "UNFCCC", "COP", "carbon border adjustment", "CBAM", "emissions accounting", "تغییر اقلیم", "کربن", "انتشار گازهای گلخانه‌ای"]
+    user_description: "سیاست اقلیمی، انتشار کربن و سازگاری را بررسی می‌کند."
     owned_tags: ["NDC_TARGET_INFEASIBLE", "CARBON_PRICING_GAP", "ADAPTATION_FINANCE_GAP", "JUST_TRANSITION_UNFUNDED", "CLIMATE_FINANCE_DEPENDENCY", "EMISSIONS_ACCOUNTING_WEAK", "CBAM_EXPOSURE"]
     digest: "Tests NDC feasibility, carbon pricing design, adaptation finance, just transition funding and CBAM exposure against fiscal and diplomatic constraints."
 
   - name: competition-antitrust
     path: ./modules/competition-antitrust/MODULE.md
     references: ./modules/competition-antitrust/references.md
-    triggers: ["competition", "antitrust", "market concentration", "HHI", "merger control", "abuse of dominance", "cartel", "bid-rigging", "state aid", "state-owned enterprise", "SOE", "national champion", "digital platform", "gatekeeper", "DMA", "Digital Markets Act", "competition authority", "regulatory capture", "barriers to entry", "market definition", "antitrust enforcement", "competition neutrality", "fair competition review"]
+    triggers: ["competition", "antitrust", "market concentration", "HHI", "merger control", "abuse of dominance", "cartel", "bid-rigging", "state aid", "state-owned enterprise", "SOE", "national champion", "digital platform", "gatekeeper", "DMA", "Digital Markets Act", "competition authority", "regulatory capture", "barriers to entry", "market definition", "antitrust enforcement", "competition neutrality", "fair competition review", "انحصار", "رقابت", "ادغام شرکت‌ها"]
+    user_description: "انحصار و رقابت در بازار را بررسی می‌کند."
     owned_tags: ["MARKET_CONCENTRATION_HIGH", "MERGER_CONTROL_GAP", "ABUSE_OF_DOMINANCE_RISK", "CARTEL_AND_BID_RIGGING_EXPOSURE", "SOE_COMPETITION_NEUTRALITY_GAP", "DIGITAL_PLATFORM_MARKET_POWER", "COMPETITION_AGENCY_CAPACITY_WEAK", "STATE_AID_DISCIPLINE_GAP", "MARKET_DEFINITION_UNCLEAR", "REGULATORY_CAPTURE_RISK", "BARRIERS_TO_ENTRY_HIGH"]
     digest: "Tests market concentration, merger control, abuse of dominance, cartels and bid-rigging, SOE competition neutrality, digital-platform market power, competition-agency capacity, state-aid discipline, market definition, regulatory capture and barriers to entry against the plan's industrial, consumer, trade and state-aid objectives."
 
   - name: critical-minerals-mining
     path: ./modules/critical-minerals-mining/MODULE.md
     references: ./modules/critical-minerals-mining/references.md
-    triggers: ["critical minerals", "rare earths", "lithium", "cobalt", "nickel", "copper", "graphite", "gallium", "germanium", "mining", "mining license", "mining code", "royalty", "beneficiation", "downstream processing", "refining", "smelting", "resource nationalism", "export ban on ore", "mineral supply chain", "resource governance", "EITI", "mining contract"]
+    triggers: ["critical minerals", "rare earths", "lithium", "cobalt", "nickel", "copper", "graphite", "gallium", "germanium", "mining", "mining license", "mining code", "royalty", "beneficiation", "downstream processing", "refining", "smelting", "resource nationalism", "export ban on ore", "mineral supply chain", "resource governance", "EITI", "mining contract", "معدن", "مواد معدنی حیاتی", "لیتیوم"]
+    user_description: "معدن و مواد معدنی حیاتی را بررسی می‌کند."
     owned_tags: ["UPSTREAM_ENDOWMENT_UNCLEAR", "MIDSTREAM_PROCESSING_DEPENDENCY", "DOWNSTREAM_LINKAGE_WEAK", "EXPORT_CONTROL_EXPOSURE", "LICENSING_INTEGRITY_RISK", "BENEFICIATION_MANDATE_UNENFORCEABLE", "WATER_LAND_FOOTPRINT_UNRESOLVED", "RESOURCE_REVENUE_MANAGEMENT_WEAK", "RESOURCE_NATIONALISM_ESCALATION", "CRITICAL_MINERALS_LIST_UNGROUNDED"]
     digest: "Tests upstream endowment, midstream processing, downstream linkage, export-control exposure, licensing integrity, beneficiation mandates, water/land footprint, revenue management and resource nationalism in critical-mineral value chains."
 
   - name: customs-trade-facilitation
     path: ./modules/customs-trade-facilitation/MODULE.md
     references: ./modules/customs-trade-facilitation/references.md
-    triggers: ["customs", "trade facilitation", "tariff", "valuation", "rules of origin", "origin", "single window", "border management", "coordinated border management", "CBM", "transit", "corridor", "AEO", "Authorized Economic Operator", "WTO TFA", "Trade Facilitation Agreement", "Revised Kyoto", "WCO", "HS code", "clearance", "post-clearance audit", "risk management at border", "smuggling", "informal trade", "customs revenue", "export processing zone", "SEZ customs", "e-customs"]
+    triggers: ["customs", "trade facilitation", "tariff", "valuation", "rules of origin", "origin", "single window", "border management", "coordinated border management", "CBM", "transit", "corridor", "AEO", "Authorized Economic Operator", "WTO TFA", "Trade Facilitation Agreement", "Revised Kyoto", "WCO", "HS code", "clearance", "post-clearance audit", "risk management at border", "smuggling", "informal trade", "customs revenue", "export processing zone", "SEZ customs", "e-customs", "گمرک", "تعرفه", "تجارت خارجی", "واردات"]
+    user_description: "گمرک، تعرفه و تسهیل تجارت را بررسی می‌کند."
     owned_tags: ["CUSTOMS_LEGAL_FRAMEWORK_WEAK", "VALUATION_AND_ORIGIN_GAP", "RISK_MANAGEMENT_ABSENT", "SINGLE_WINDOW_IMMATURE", "BORDER_AGENCY_COORDINATION_GAP", "TRANSIT_AND_CORRIDOR_DEFICIENT", "AEO_PROGRAM_WEAK", "TFA_COMPLIANCE_GAP", "CUSTOMS_CORRUPTION_EXPOSURE", "TARIFF_STRUCTURE_DISTORTION", "CUSTOMS_REVENUE_LEAKAGE", "DATA_AND_STATISTICS_GAP", "SMUGGLING_AND_ILLICIT_TRADE_EXPOSURE"]
     digest: "Tests customs legal framework, valuation and origin, risk management, single window, border-agency coordination, transit and corridors, AEO, TFA compliance, integrity, tariff structure, revenue leakage, data and illicit trade against the plan's trade, fiscal and security objectives."
     required_fields: ["system_flag"]
@@ -316,7 +359,8 @@ modules:
   - name: cyber-digital-sovereignty
     path: ./modules/cyber-digital-sovereignty/MODULE.md
     references: ./modules/cyber-digital-sovereignty/references.md
-    triggers: ["cyber", "cybersecurity", "critical infrastructure", "data protection", "data localization", "digital sovereignty", "internet governance", "5G", "spectrum", "digital ID", "e-government", "cloud", "encryption", "cyberattack", "ransomware", "information security", "CSIRT", "CERT", "data governance"]
+    triggers: ["cyber", "cybersecurity", "critical infrastructure", "data protection", "data localization", "digital sovereignty", "internet governance", "5G", "spectrum", "digital ID", "e-government", "cloud", "encryption", "cyberattack", "ransomware", "information security", "CSIRT", "CERT", "data governance", "امنیت سایبری", "حاکمیت دیجیتال", "داده"]
+    user_description: "امنیت سایبری و حاکمیت دیجیتال را بررسی می‌کند."
     owned_tags: ["CRITICAL_INFRA_EXPOSURE", "DATA_SOVEREIGNTY_GAP", "SUPPLY_CHAIN_TRUST_DEFICIT", "INCIDENT_RESPONSE_IMMATURITY", "DIGITAL_ID_INFEASIBLE", "SPECTRUM_DEPENDENCY", "CYBER_WORKFORCE_SHORTAGE"]
     digest: "Tests critical infrastructure exposure, data sovereignty, supply-chain trust, incident response maturity, digital ID feasibility and spectrum dependency against state and non-state threats."
     required_fields: ["system_flag"]
@@ -324,7 +368,8 @@ modules:
   - name: debt-restructuring
     path: ./modules/debt-restructuring/MODULE.md
     references: ./modules/debt-restructuring/references.md
-    triggers: ["debt restructuring", "sovereign debt", "debt relief", "haircut", "reprofiling", "Paris Club", "London Club", "Common Framework", "DSSI", "IMF program", "SBA", "EFF", "ECF", "RFI", "collective action clause", "CAC", "pari passu", "holdout", "vulture fund", "exit consent", "comparability of treatment", "financing assurances", "debt exchange", "Eurobond restructuring", "serial restructurer", "contingent liability", "hidden debt", "interim financing", "arrears"]
+    triggers: ["debt restructuring", "sovereign debt", "debt relief", "haircut", "reprofiling", "Paris Club", "London Club", "Common Framework", "DSSI", "IMF program", "SBA", "EFF", "ECF", "RFI", "collective action clause", "CAC", "pari passu", "holdout", "vulture fund", "exit consent", "comparability of treatment", "financing assurances", "debt exchange", "Eurobond restructuring", "serial restructurer", "contingent liability", "hidden debt", "interim financing", "arrears", "تجدید ساختار بدهی", "نکول", "بازسازی بدهی"]
+    user_description: "بازسازی و تجدید ساختار بدهی را بررسی می‌کند."
     owned_tags: ["SUSTAINABILITY_BOUNDARY_UNCLEAR", "CREDITOR_COMPOSITION_UNMAPPED", "LEGAL_ARCHITECTURE_GAP", "PARIS_CLUB_COMMON_FRAMEWORK_PATH_UNSET", "IMF_PROGRAM_DEPENDENCY", "PRIVATE_SECTOR_PARTICIPATION_WEAK", "HOLDOUT_AND_LITIGATION_EXPOSURE", "CONTINGENT_LIABILITY_SURPRISE", "INTERIM_FINANCING_GAP", "SOCIAL_AND_POLITICAL_SUSTAINABILITY_GAP", "POST_RESTRUCTURING_RELAPSE_RISK", "CREDITOR_COORDINATION_ABSENT", "CURRENCY_AND_EXCHANGE_CONSTRAINT"]
     digest: "Tests sovereign debt restructuring: sustainability boundary, creditor composition, legal architecture (CACs, pari passu), official-sector path (Paris Club, Common Framework, IMF), private-sector participation, holdout and litigation exposure, contingent liabilities, interim financing, social/political sustainability, relapse risk, creditor coordination and currency constraints."
     required_fields: ["system_flag"]
@@ -332,7 +377,8 @@ modules:
   - name: defense-strategy
     path: ./modules/defense-strategy/MODULE.md
     references: ./modules/defense-strategy/references.md
-    triggers: ["defense", "military", "armed forces", "deterrence", "readiness", "procurement", "defense industrial base", "mobilization", "conscription", "alliance", "basing", "arms", "weapons", "civil-military", "defense budget", "war reserve", "munitions"]
+    triggers: ["defense", "military", "armed forces", "deterrence", "readiness", "procurement", "defense industrial base", "mobilization", "conscription", "alliance", "basing", "arms", "weapons", "civil-military", "defense budget", "war reserve", "munitions", "دفاع", "نظامی", "بودجه دفاعی"]
+    user_description: "راهبرد دفاعی و بودجهٔ دفاع را بررسی می‌کند."
     owned_tags: ["DETERRENCE_GAP", "READINESS_DEFICIT", "PROCUREMENT_INTEGRITY_RISK", "INDUSTRIAL_DEFENSE_BASE_WEAK", "ALLIANCE_DEPENDENCE_ASYMMETRY", "MOBILIZATION_CONSTRAINT", "CIVIL_MILITARY_IMBALANCE"]
     digest: "Tests deterrence credibility, readiness, defense industrial base, procurement integrity, alliance dependence and civil-military balance against threats and fiscal limits."
     required_fields: ["system_flag"]
@@ -340,21 +386,24 @@ modules:
   - name: education-human-capital
     path: ./modules/education-human-capital/MODULE.md
     references: ./modules/education-human-capital/references.md
-    triggers: ["education", "school", "learning", "literacy", "numeracy", "teacher", "curriculum", "TVET", "vocational training", "higher education", "university", "research", "PhD", "skills", "human capital", "enrollment", "learning poverty", "PISA", "STEM education", "digital learning"]
+    triggers: ["education", "school", "learning", "literacy", "numeracy", "teacher", "curriculum", "TVET", "vocational training", "higher education", "university", "research", "PhD", "skills", "human capital", "enrollment", "learning poverty", "PISA", "STEM education", "digital learning", "آموزش", "مدرسه", "دانشگاه", "کنکور"]
+    user_description: "آموزش، دانشگاه و سرمایهٔ انسانی را بررسی می‌کند."
     owned_tags: ["SKILLS_MISMATCH", "EDUCATION_FINANCING_GAP", "TEACHER_SHORTAGE", "LEARNING_POVERTY", "TVET_WEAKNESS", "HIGHER_ED_RESEARCH_GAP", "DIGITAL_LEARNING_DIVIDE"]
     digest: "Tests skills–labor mismatch, education financing, teacher adequacy, learning outcomes, TVET readiness, higher-education research base and digital learning divide against national ambition and demographic pressure."
 
   - name: energy-security-transition
     path: ./modules/energy-security-transition/MODULE.md
     references: ./modules/energy-security-transition/references.md
-    triggers: ["energy security", "electricity", "power sector", "generation capacity", "grid reliability", "energy mix", "renewable energy", "solar", "wind", "hydropower", "nuclear power", "LNG", "pipeline", "refinery", "strategic petroleum reserve", "energy transition", "decarbonization", "net zero", "hydrogen", "battery storage", "energy poverty", "load shedding", "electricity subsidy", "fuel subsidy", "energy price shock"]
+    triggers: ["energy security", "electricity", "power sector", "generation capacity", "grid reliability", "energy mix", "renewable energy", "solar", "wind", "hydropower", "nuclear power", "LNG", "pipeline", "refinery", "strategic petroleum reserve", "energy transition", "decarbonization", "net zero", "hydrogen", "battery storage", "energy poverty", "load shedding", "electricity subsidy", "fuel subsidy", "energy price shock", "انرژی", "برق", "گاز", "سوخت", "نفت"]
+    user_description: "امنیت انرژی، برق، گاز و گذار انرژی را بررسی می‌کند."
     owned_tags: ["SUPPLY_SOURCE_CONCENTRATION", "GRID_RELIABILITY_DEFICIT", "TRANSITION_PATH_INFEASIBLE", "FUEL_SUBSIDY_TRAP", "STRATEGIC_RESERVE_INADEQUATE", "ENERGY_POVERTY_UNRESOLVED", "RENEWABLE_INTEGRATION_BOTTLENECK"]
     digest: "Tests supply concentration, grid reliability, transition feasibility, subsidy sustainability and energy poverty under demand growth and external pressure."
 
   - name: financial-regulation
     path: ./modules/financial-regulation/MODULE.md
     references: ./modules/financial-regulation/references.md
-    triggers: ["banking", "bank", "capital adequacy", "NPL", "non-performing loan", "shadow banking", "capital market", "stock exchange", "bond market", "insurance", "deposit insurance", "macroprudential", "microprudential", "financial stability", "systemic risk", "credit growth", "fintech", "payment system"]
+    triggers: ["banking", "bank", "capital adequacy", "NPL", "non-performing loan", "shadow banking", "capital market", "stock exchange", "bond market", "insurance", "deposit insurance", "macroprudential", "microprudential", "financial stability", "systemic risk", "credit growth", "fintech", "payment system", "نظارت بانکی", "بانک", "بازار سرمایه", "ثبات مالی"]
+    user_description: "نظارت بانکی و ثبات مالی را بررسی می‌کند."
     owned_tags: ["MACROPRUDENTIAL_GAP", "BANK_SOLVENCY_RISK", "SHADOW_BANKING_EXPOSURE", "CAPITAL_MARKET_SHALLOW", "DEPOSIT_INSURANCE_GAP", "CROSS_BORDER_EXPOSURE"]
     digest: "Tests banking solvency, macroprudential buffers, shadow banking exposure and capital market depth against credit growth and external shocks."
     required_fields: ["system_flag"]
@@ -362,14 +411,16 @@ modules:
   - name: food-agriculture-security
     path: ./modules/food-agriculture-security/MODULE.md
     references: ./modules/food-agriculture-security/references.md
-    triggers: ["food security", "agriculture", "crop", "yield", "fertilizer", "seed", "food import", "stockpile", "strategic grain reserve", "land tenure", "smallholder", "agri subsidy", "food price", "hunger", "malnutrition", "agri export", "food processing", "irrigation", "farm income", "minimum support price"]
+    triggers: ["food security", "agriculture", "crop", "yield", "fertilizer", "seed", "food import", "stockpile", "strategic grain reserve", "land tenure", "smallholder", "agri subsidy", "food price", "hunger", "malnutrition", "agri export", "food processing", "irrigation", "farm income", "minimum support price", "امنیت غذایی", "کشاورزی", "گندم"]
+    user_description: "امنیت غذایی و کشاورزی را بررسی می‌کند."
     owned_tags: ["FOOD_IMPORT_DEPENDENCY", "YIELD_ASSUMPTION_UNGROUNDED", "STOCKPILE_INADEQUATE", "INPUT_SUBSIDY_DISTORTION", "LAND_TENURE_INSECURITY", "AGRI_WATER_UNSECURED", "FARM_INCOME_CRISIS"]
     digest: "Tests food availability, access and stability against import dependence, yield assumptions, land and water constraints, input subsidies and farm income."
 
   - name: health-security
     path: ./modules/health-security/MODULE.md
     references: ./modules/health-security/references.md
-    triggers: ["health", "pandemic", "epidemic", "hospital", "primary care", "pharmaceutical", "vaccine", "drug", "medicine", "health insurance", "health financing", "health workforce", "disease surveillance", "universal health coverage", "UHC", "mortality", "morbidity", "essential medicines", "IHR", "out-of-pocket"]
+    triggers: ["health", "pandemic", "epidemic", "hospital", "primary care", "pharmaceutical", "vaccine", "drug", "medicine", "health insurance", "health financing", "health workforce", "disease surveillance", "universal health coverage", "UHC", "mortality", "morbidity", "essential medicines", "IHR", "out-of-pocket", "سلامت", "بهداشت", "همه‌گیری", "دارو"]
+    user_description: "نظام سلامت و آمادگی در برابر همه‌گیری را بررسی می‌کند."
     owned_tags: ["PANDEMIC_PREPAREDNESS_GAP", "PHARMA_SUPPLY_DEPENDENCY", "HEALTH_FINANCING_GAP", "WORKFORCE_SHORTAGE", "SURVEILLANCE_LAG", "ESSENTIAL_MEDICINES_UNSECURED", "UHC_COVERAGE_SHALLOW"]
     digest: "Tests pandemic preparedness, health financing, pharmaceutical and supply-chain security, workforce adequacy and surveillance capacity against epidemiological and fiscal stress."
     required_fields: ["system_flag"]
@@ -377,21 +428,24 @@ modules:
   - name: housing-urbanization
     path: ./modules/housing-urbanization/MODULE.md
     references: ./modules/housing-urbanization/references.md
-    triggers: ["housing", "housing affordability", "real estate", "rent", "mortgage", "urbanization", "urban planning", "city", "municipal", "municipal finance", "land market", "land titling", "zoning", "informal settlement", "slum", "urban infrastructure", "water supply", "sanitation", "transit", "transit-oriented development", "TOD", "urban climate", "flood", "heat island"]
+    triggers: ["housing", "housing affordability", "real estate", "rent", "mortgage", "urbanization", "urban planning", "city", "municipal", "municipal finance", "land market", "land titling", "zoning", "informal settlement", "slum", "urban infrastructure", "water supply", "sanitation", "transit", "transit-oriented development", "TOD", "urban climate", "flood", "heat island", "مسکن", "اجاره", "شهرسازی"]
+    user_description: "مسکن و شهرنشینی را بررسی می‌کند."
     owned_tags: ["HOUSING_AFFORDABILITY_CRISIS", "URBAN_INFRASTRUCTURE_DEFICIT", "LAND_MARKET_DISTORTION", "INFORMAL_SETTLEMENT_RISK", "URBAN_PLANNING_WEAK", "MUNICIPAL_FINANCE_GAP", "TRANSIT_ORIENTED_GAP", "CLIMATE_URBAN_EXPOSURE"]
     digest: "Tests housing affordability, urban infrastructure adequacy, land-market efficiency, informal settlement risk, planning capacity, municipal finance and climate exposure against demographic pressure, migration and fiscal limits."
 
   - name: labor-employment
     path: ./modules/labor-employment/MODULE.md
     references: ./modules/labor-employment/references.md
-    triggers: ["labor", "labour", "employment", "unemployment", "job creation", "informality", "informal sector", "wage", "minimum wage", "social protection", "social insurance", "pension", "active labor market", "ALMP", "NEET", "youth unemployment", "labor inspection", "collective bargaining", "decent work", "job quality"]
+    triggers: ["labor", "labour", "employment", "unemployment", "job creation", "informality", "informal sector", "wage", "minimum wage", "social protection", "social insurance", "pension", "active labor market", "ALMP", "NEET", "youth unemployment", "labor inspection", "collective bargaining", "decent work", "job quality", "اشتغال", "بیکاری", "دستمزد", "بازار کار"]
+    user_description: "بازار کار، اشتغال و دستمزد را بررسی می‌کند."
     owned_tags: ["LABOR_DEMAND_GAP", "INFORMALITY_TRAP", "WAGE_COMPRESSION_RISK", "SOCIAL_PROTECTION_GAP", "ALMP_WEAKNESS", "LABOR_INSTITUTION_WEAK", "YOUTH_LABOR_CRISIS", "SKILLS_WAGE_MISMATCH"]
     digest: "Tests labor demand–supply balance, informality, wage dynamics, social protection coverage, active labor market policy and labor-market institutions against structural change, demographic pressure and industrial plans."
 
   - name: maritime-ocean-policy
     path: ./modules/maritime-ocean-policy/MODULE.md
     references: ./modules/maritime-ocean-policy/references.md
-    triggers: ["maritime", "ocean policy", "EEZ", "exclusive economic zone", "UNCLOS", "port", "shipping", "fleet", "flag state", "chokepoint", "Strait of Hormuz", "Bab el-Mandeb", "Suez", "Malacca", "Panama Canal", "Taiwan Strait", "fisheries", "IUU fishing", "blue economy", "marine spatial planning", "coast guard", "navy", "maritime boundary", "maritime dispute", "BBNJ", "high seas treaty", "IMO", "ISPS", "port security", "MDA", "maritime domain awareness"]
+    triggers: ["maritime", "ocean policy", "EEZ", "exclusive economic zone", "UNCLOS", "port", "shipping", "fleet", "flag state", "chokepoint", "Strait of Hormuz", "Bab el-Mandeb", "Suez", "Malacca", "Panama Canal", "Taiwan Strait", "fisheries", "IUU fishing", "blue economy", "marine spatial planning", "coast guard", "navy", "maritime boundary", "maritime dispute", "BBNJ", "high seas treaty", "IMO", "ISPS", "port security", "MDA", "maritime domain awareness", "دریا", "بندر", "کشتیرانی"]
+    user_description: "سیاست دریایی، بنادر و کشتیرانی را بررسی می‌کند."
     owned_tags: ["MARITIME_DOMAIN_AWARENESS_GAP", "PORT_DEPENDENCY", "SHIPPING_FLEET_DEPENDENCY", "CHOKEPOINT_EXPOSURE", "EEZ_GOVERNANCE_WEAK", "FISHERIES_UNSUSTAINABLE", "BLUE_ECONOMY_UNGOVERNED", "NAVAL_COAST_GUARD_CAPACITY_WEAK", "MARITIME_BOUNDARY_DISPUTE", "OCEAN_GOVERNANCE_ALIGNMENT_RISK", "PORT_SECURITY_AND_RESILIENCE_GAP"]
     digest: "Tests maritime domain awareness, port and shipping dependency, chokepoint exposure, EEZ governance, fisheries sustainability, blue economy governance, naval/coast-guard capacity, maritime boundaries, ocean governance alignment and port security/resilience against the plan's trade, security, food and resource objectives."
     required_fields: ["system_flag"]
@@ -399,7 +453,8 @@ modules:
   - name: migration-diaspora
     path: ./modules/migration-diaspora/MODULE.md
     references: ./modules/migration-diaspora/references.md
-    triggers: ["migration", "labor migration", "emigration", "immigration", "refugee", "asylum", "IDP", "internally displaced", "diaspora", "remittance", "brain drain", "return migration", "integration", "migrant workers", "irregular migration", "smuggling", "trafficking", "climate displacement", "bilateral labor agreement", "Global Compact on Migration"]
+    triggers: ["migration", "labor migration", "emigration", "immigration", "refugee", "asylum", "IDP", "internally displaced", "diaspora", "remittance", "brain drain", "return migration", "integration", "migrant workers", "irregular migration", "smuggling", "trafficking", "climate displacement", "bilateral labor agreement", "Global Compact on Migration", "مهاجرت", "فرار مغزها", "ایرانیان خارج"]
+    user_description: "مهاجرت، فرار مغزها و دیاسپورا را بررسی می‌کند."
     owned_tags: ["BRAIN_DRAIN_STRUCTURAL", "REMITTANCE_DEPENDENCE", "FORCED_DISPLACEMENT_PRESSURE", "MIGRATION_GOVERNANCE_GAP", "DIASPORA_ENGAGEMENT_WEAK", "INTEGRATION_CAPACITY_DEFICIT", "RETURN_MIGRATION_UNSUPPORTED", "IRREGULAR_MIGRATION_EXPOSURE", "LABOR_MIGRATION_CORRIDOR_UNDERSERVED"]
     digest: "Tests labor migration, forced displacement, diaspora engagement, remittance dependence, brain drain, return migration and integration capacity against demographic pressure, labor demand, geopolitical shocks and the plan's own human-capital and fiscal objectives."
     required_fields: ["system_flag"]
@@ -407,7 +462,8 @@ modules:
   - name: nuclear-policy
     path: ./modules/nuclear-policy/MODULE.md
     references: ./modules/nuclear-policy/references.md
-    triggers: ["nuclear power", "nuclear energy", "reactor", "SMR", "small modular reactor", "uranium", "enrichment", "reprocessing", "fuel cycle", "nuclear regulator", "nuclear safety", "IAEA", "safeguards", "Additional Protocol", "NPT", "non-proliferation", "nuclear security", "nuclear waste", "decommissioning", "nuclear liability", "Vienna Convention", "CSC", "dual-use", "nuclear cooperation", "123 agreement", "nuclear export controls", "NSG"]
+    triggers: ["nuclear power", "nuclear energy", "reactor", "SMR", "small modular reactor", "uranium", "enrichment", "reprocessing", "fuel cycle", "nuclear regulator", "nuclear safety", "IAEA", "safeguards", "Additional Protocol", "NPT", "non-proliferation", "nuclear security", "nuclear waste", "decommissioning", "nuclear liability", "Vienna Convention", "CSC", "dual-use", "nuclear cooperation", "123 agreement", "nuclear export controls", "NSG", "هسته‌ای", "غنی‌سازی"]
+    user_description: "سیاست هسته‌ای را بررسی می‌کند."
     owned_tags: ["NUCLEAR_POWER_FEASIBILITY_GAP", "FUEL_CYCLE_DEPENDENCY", "REGULATORY_INDEPENDENCE_GAP", "SAFETY_CASE_WEAK", "SAFEGUARDS_COMPLIANCE_RISK", "WASTE_AND_DECOMMISSIONING_UNFUNDED", "NUCLEAR_SECURITY_GAP", "DUAL_USE_BOUNDARY_AMBIGUOUS", "NONPROLIFERATION_ALIGNMENT_RISK", "NUCLEAR_LIABILITY_AND_INSURANCE_GAP", "PUBLIC_ACCEPTANCE_RISK"]
     digest: "Tests nuclear power feasibility, fuel-cycle dependency, regulatory independence, safety case, safeguards, waste/decommissioning funding, nuclear security, dual-use boundary, non-proliferation alignment, liability and public acceptance against the plan's energy, security and diplomatic objectives."
     required_fields: ["system_flag"]
@@ -415,7 +471,8 @@ modules:
   - name: offensive-sanctions-design
     path: ./modules/offensive-sanctions-design/MODULE.md
     references: ./modules/offensive-sanctions-design/references.md
-    triggers: ["sanctions design", "coercive sanctions", "design sanctions", "asset freeze", "travel ban", "sectoral sanctions", "secondary sanctions", "export controls design", "sanctions effectiveness", "sanctions exit", "snapback", "humanitarian carve-out", "UNSCR 2664", "Magnitsky", "CAATSA", "IEEPA", "EU restrictive measures", "UK sanctions", "counter-sanctions design", "coercive economic statecraft", "economic coercion"]
+    triggers: ["sanctions design", "coercive sanctions", "design sanctions", "asset freeze", "travel ban", "sectoral sanctions", "secondary sanctions", "export controls design", "sanctions effectiveness", "sanctions exit", "snapback", "humanitarian carve-out", "UNSCR 2664", "Magnitsky", "CAATSA", "IEEPA", "EU restrictive measures", "UK sanctions", "counter-sanctions design", "coercive economic statecraft", "economic coercion", "تحریم متقابل", "اهرم فشار"]
+    user_description: "طراحی ابزارهای فشار و تحریم متقابل را بررسی می‌کند."
     owned_tags: ["LEGAL_BASIS_WEAK", "TARGETING_LOGIC_UNCLEAR", "INSTRUMENT_MIX_MISALIGNED", "EFFECTIVENESS_UNTESTED", "ENFORCEMENT_CAPACITY_WEAK", "EVASION_EXPOSURE", "COALITION_GAP", "HUMANITARIAN_HARM_UNMITIGATED", "BLOWBACK_UNDERESTIMATED", "ESCALATION_LADDER_ABSENT", "EXIT_STRATEGY_ABSENT", "LEGAL_CHALLENGE_RISK", "DE_RISKING_OVERCOMPLIANCE"]
     digest: "Designs a state's own lawful coercive sanctions: tests legal basis, targeting logic, instrument mix, effectiveness measurement, enforcement capacity, evasion exposure, coalition, humanitarian safeguards, blowback, escalation ladder, exit strategy, legal challenge risk and de-risking. Not for evasion or circumvention."
     required_fields: ["legal_basis", "humanitarian_safeguards", "exit_conditions", "system_flag"]
@@ -423,7 +480,8 @@ modules:
   - name: procurement-integrity
     path: ./modules/procurement-integrity/MODULE.md
     references: ./modules/procurement-integrity/references.md
-    triggers: ["procurement", "public procurement", "tender", "tendering", "sole-source", "direct award", "emergency procurement", "bid-rigging", "collusion", "contract management", "cost overrun", "beneficial ownership", "conflict of interest", "whistleblower", "debarment", "procurement integrity", "open contracting", "OCDS", "e-procurement", "framework agreement", "GPA", "UNCITRAL", "value for money", "procurement review"]
+    triggers: ["procurement", "public procurement", "tender", "tendering", "sole-source", "direct award", "emergency procurement", "bid-rigging", "collusion", "contract management", "cost overrun", "beneficial ownership", "conflict of interest", "whistleblower", "debarment", "procurement integrity", "open contracting", "OCDS", "e-procurement", "framework agreement", "GPA", "UNCITRAL", "value for money", "procurement review", "مناقصه", "خرید دولتی", "ترک تشریفات"]
+    user_description: "سلامت مناقصه و خرید دولتی را بررسی می‌کند."
     owned_tags: ["PROCUREMENT_LAW_WEAK", "SOLE_SOURCE_OVERRELIANCE", "EMERGENCY_EXCEPTION_ABUSE", "BID_RIGGING_EXPOSURE", "CONTRACT_MANAGEMENT_GAP", "BENEFICIAL_OWNERSHIP_OPAQUE", "COST_OVERRUN_RISK", "WHISTLEBLOWER_PROTECTION_ABSENT", "AUDIT_OVERSIGHT_WEAK", "CONFLICT_OF_INTEREST_GAP", "INTEGRITY_RISK_SECTORAL", "CONTRACT_DISCLOSURE_WEAK", "DEBARMENT_WEAK"]
     digest: "Tests public procurement legal framework, sole-source and emergency exceptions, bid-rigging and collusion, contract management, beneficial ownership, cost overrun, whistleblower protection, audit oversight, conflict of interest, sectoral integrity risk, contract disclosure and debarment against the plan's fiscal, industrial and governance objectives."
     required_fields: ["system_flag"]
@@ -431,28 +489,32 @@ modules:
   - name: public-administration-reform
     path: ./modules/public-administration-reform/MODULE.md
     references: ./modules/public-administration-reform/references.md
-    triggers: ["public administration", "civil service", "bureaucracy", "state capacity", "regulatory reform", "regulatory impact assessment", "RIA", "anti-corruption", "integrity", "procurement integrity", "decentralization", "local government", "administrative burden", "red tape", "e-government", "digital government", "performance management", "delivery unit", "implementation capacity", "public sector reform"]
+    triggers: ["public administration", "civil service", "bureaucracy", "state capacity", "regulatory reform", "regulatory impact assessment", "RIA", "anti-corruption", "integrity", "procurement integrity", "decentralization", "local government", "administrative burden", "red tape", "e-government", "digital government", "performance management", "delivery unit", "implementation capacity", "public sector reform", "اصلاح اداری", "بوروکراسی", "ساختار دولت"]
+    user_description: "اصلاح ساختار اداری دولت را بررسی می‌کند."
     owned_tags: ["STATE_CAPACITY_DEFICIT", "CIVIL_SERVICE_POLITICIZATION", "REGULATORY_QUALITY_GAP", "ANTI_CORRUPTION_WEAK", "DECENTRALIZATION_INCOHERENT", "ADMIN_BURDEN_HIGH", "PERFORMANCE_MGMT_ABSENT", "DIGITAL_GOV_FRAGMENTED", "IMPLEMENTATION_COORDINATION_GAP"]
     digest: "Tests state capacity, civil service quality, regulatory quality, anti-corruption, decentralization coherence, administrative burden, performance management and digital government fragmentation against the plan's implementation demands."
 
   - name: public-diplomacy
     path: ./modules/public-diplomacy/MODULE.md
     references: ./modules/public-diplomacy/references.md
-    triggers: ["public diplomacy", "soft power", "nation branding", "strategic communication", "cultural diplomacy", "educational exchange", "international broadcasting", "digital diplomacy", "counter-disinformation", "disinformation", "media reach", "diaspora diplomacy", "cultural institute", "scholarship program", "alumni network", "foreign audience", "international opinion", "public opinion abroad", "people-to-people exchange"]
+    triggers: ["public diplomacy", "soft power", "nation branding", "strategic communication", "cultural diplomacy", "educational exchange", "international broadcasting", "digital diplomacy", "counter-disinformation", "disinformation", "media reach", "diaspora diplomacy", "cultural institute", "scholarship program", "alumni network", "foreign audience", "international opinion", "public opinion abroad", "people-to-people exchange", "دیپلماسی عمومی", "تصویر کشور"]
+    user_description: "دیپلماسی عمومی و تصویر کشور را بررسی می‌کند."
     owned_tags: ["NARRATIVE_INCOHERENCE", "MESSENGER_CREDIBILITY_GAP", "CULTURAL_EXCHANGE_WEAK", "MEDIA_REACH_DEFICIT", "DIASPORA_CHANNEL_UNUSED", "DIGITAL_DIPLOMACY_IMMATURE", "COUNTER_DISINFO_CAPACITY_WEAK", "SOFT_POWER_ASSET_UNDERVALUED", "PUBLIC_DIPLOMACY_GOVERNANCE_FRAGMENTED", "TARGET_AUDIENCE_UNMAPPED"]
     digest: "Tests narrative coherence, messenger credibility, cultural and educational exchange, media reach, diaspora channel, digital diplomacy, counter-disinformation capacity, soft-power assets, governance and target audiences against the plan's diplomatic, trade, investment and security objectives."
 
   - name: sovereign-wealth-fund
     path: ./modules/sovereign-wealth-fund/MODULE.md
     references: ./modules/sovereign-wealth-fund/references.md
-    triggers: ["sovereign wealth fund", "SWF", "stabilization fund", "savings fund", "future generations fund", "resource fund", "commodity fund", "pension reserve fund", "development fund", "Santiago Principles", "Norway model", "Chile ESSF", "Temasek", "Khazanah", "INA Indonesia", "Alaska Permanent Fund", "fund governance", "fiscal rule"]
+    triggers: ["sovereign wealth fund", "SWF", "stabilization fund", "savings fund", "future generations fund", "resource fund", "commodity fund", "pension reserve fund", "development fund", "Santiago Principles", "Norway model", "Chile ESSF", "Temasek", "Khazanah", "INA Indonesia", "Alaska Permanent Fund", "fund governance", "fiscal rule", "صندوق توسعه ملی", "صندوق ثروت"]
+    user_description: "صندوق ثروت ملی و مدیریت آن را بررسی می‌کند."
     owned_tags: ["MANDATE_AMBIGUOUS", "GOVERNANCE_CAPTURE_RISK", "FUNDING_RULE_ABSENT", "WITHDRAWAL_RULE_ABSENT", "ASSET_ALLOCATION_MISALIGNED", "DOMESTIC_INVESTMENT_CONCENTRATION", "TRANSPARENCY_DEFICIT", "INTERGENERATIONAL_EQUITY_WEAK", "STABILIZATION_FUNCTION_UNTESTED"]
     digest: "Tests mandate and governance, funding and withdrawal rules, asset allocation, domestic investment concentration, transparency, intergenerational equity and stabilization function against the fund's stated objectives."
 
   - name: space-policy
     path: ./modules/space-policy/MODULE.md
     references: ./modules/space-policy/references.md
-    triggers: ["space policy", "space program", "satellite", "launch vehicle", "rocket", "earth observation", "remote sensing", "navigation", "GNSS", "GPS", "Galileo", "BeiDou", "GLONASS", "satellite communications", "SATCOM", "LEO constellation", "GEO", "orbital slot", "spectrum filing", "ITU", "ground station", "space industrial base", "counter-space", "ASAT", "space debris", "Outer Space Treaty", "Artemis Accords", "COPUOS", "space security", "space agency"]
+    triggers: ["space policy", "space program", "satellite", "launch vehicle", "rocket", "earth observation", "remote sensing", "navigation", "GNSS", "GPS", "Galileo", "BeiDou", "GLONASS", "satellite communications", "SATCOM", "LEO constellation", "GEO", "orbital slot", "spectrum filing", "ITU", "ground station", "space industrial base", "counter-space", "ASAT", "space debris", "Outer Space Treaty", "Artemis Accords", "COPUOS", "space security", "space agency", "فضا", "ماهواره"]
+    user_description: "سیاست فضایی و ماهواره را بررسی می‌کند."
     owned_tags: ["LAUNCH_ACCESS_DEPENDENCY", "SATELLITE_CAPACITY_GAP", "GROUND_SEGMENT_DEPENDENCY", "ORBIT_SPECTRUM_DEPENDENCY", "SPACE_INDUSTRIAL_BASE_WEAK", "DOWNSTREAM_APPLICATION_IMMATURE", "COUNTER_SPACE_EXPOSURE", "SPACE_GOVERNANCE_ALIGNMENT_RISK", "SPACE_SECURITY_DOCTRINE_AMBIGUOUS", "TALENT_AND_RESEARCH_GAP"]
     digest: "Tests launch and orbital access, satellite capacity, ground segment, orbit and spectrum dependency, space industrial base, downstream applications, counter-space exposure, governance alignment, security doctrine and talent against the plan's development, defense and sovereignty objectives."
     required_fields: ["system_flag"]
@@ -460,21 +522,24 @@ modules:
   - name: statistics-data-infrastructure
     path: ./modules/statistics-data-infrastructure/MODULE.md
     references: ./modules/statistics-data-infrastructure/references.md
-    triggers: ["statistics", "statistical system", "national statistical office", "NSO", "census", "household survey", "LSMS", "DHS", "labor force survey", "business register", "population register", "civil registration", "CRVS", "unique identifier", "national ID", "administrative data", "data governance", "statistical law", "open data", "metadata", "SDMX", "indicator baseline", "MRV", "data quality", "statistical capacity"]
+    triggers: ["statistics", "statistical system", "national statistical office", "NSO", "census", "household survey", "LSMS", "DHS", "labor force survey", "business register", "population register", "civil registration", "CRVS", "unique identifier", "national ID", "administrative data", "data governance", "statistical law", "open data", "metadata", "SDMX", "indicator baseline", "MRV", "data quality", "statistical capacity", "آمار رسمی", "مرکز آمار", "داده"]
+    user_description: "کیفیت آمار رسمی و زیرساخت داده را بررسی می‌کند."
     owned_tags: ["STATISTICAL_CAPACITY_DEFICIT", "DATA_GOVERNANCE_GAP", "REGISTER_INFRASTRUCTURE_WEAK", "SURVEY_CENSUS_GAP", "ADMIN_DATA_FRAGMENTED", "OPEN_DATA_IMMATURITY", "INDICATOR_BASELINE_MISSING", "STATISTICAL_POLITICIZATION"]
     digest: "Tests national statistical system capacity, data governance, register and identifier infrastructure, survey and census coverage, administrative data integration, open-data readiness and indicator baselines against the plan's own evidence demands."
 
   - name: tech-ai-governance
     path: ./modules/tech-ai-governance/MODULE.md
     references: ./modules/tech-ai-governance/references.md
-    triggers: ["AI", "artificial intelligence", "semiconductor", "chip", "compute", "data center", "algorithm", "machine learning", "technology strategy", "R&D", "innovation", "tech transfer", "dual-use", "quantum", "biotech", "AI safety", "AI governance", "GPU", "foundry", "EDA", "export controls on chips"]
+    triggers: ["AI", "artificial intelligence", "semiconductor", "chip", "compute", "data center", "algorithm", "machine learning", "technology strategy", "R&D", "innovation", "tech transfer", "dual-use", "quantum", "biotech", "AI safety", "AI governance", "GPU", "foundry", "EDA", "export controls on chips", "هوش مصنوعی", "فناوری"]
+    user_description: "حکمرانی فناوری و هوش مصنوعی را بررسی می‌کند."
     owned_tags: ["AI_CAPABILITY_GAP", "COMPUTE_DEPENDENCY", "TALENT_PIPELINE_WEAK", "AI_SAFETY_DEFICIT", "DATA_GOVERNANCE_IMMATURE", "TECH_TRANSFER_INFEASIBLE", "SEMICONDUCTOR_DEPENDENCY", "STANDARDS_ALIGNMENT_RISK"]
     digest: "Tests AI capability, compute and semiconductor dependency, talent pipeline, AI safety governance, data readiness and technology transfer feasibility against national strategy and external pressure."
 
   - name: telecommunications-digital-infrastructure
     path: ./modules/telecommunications-digital-infrastructure/MODULE.md
     references: ./modules/telecommunications-digital-infrastructure/references.md
-    triggers: ["telecommunications", "telecom", "spectrum", "5G", "4G", "LTE", "fiber", "broadband", "universal service", "USF", "digital divide", "backbone", "IXP", "submarine cable", "data center", "cloud", "sovereign cloud", "hyperscaler", "MVNO", "incumbent", "interconnection", "roaming", "numbering", "quality of service", "QoS", "affordability", "rural coverage", "digital infrastructure", "connectivity", "telecom regulator", "3GPP", "ITU"]
+    triggers: ["telecommunications", "telecom", "spectrum", "5G", "4G", "LTE", "fiber", "broadband", "universal service", "USF", "digital divide", "backbone", "IXP", "submarine cable", "data center", "cloud", "sovereign cloud", "hyperscaler", "MVNO", "incumbent", "interconnection", "roaming", "numbering", "quality of service", "QoS", "affordability", "rural coverage", "digital infrastructure", "connectivity", "telecom regulator", "3GPP", "ITU", "اینترنت", "مخابرات", "فیلترینگ"]
+    user_description: "مخابرات، اینترنت و زیرساخت دیجیتال را بررسی می‌کند."
     owned_tags: ["SPECTRUM_MANAGEMENT_GAP", "UNIVERSAL_SERVICE_GAP", "BACKBONE_AND_INTERNATIONAL_CONNECTIVITY_DEPENDENCY", "DATA_CENTER_AND_CLOUD_DEPENDENCY", "TELECOM_MARKET_STRUCTURE_DISTORTED", "REGULATORY_CAPACITY_WEAK", "RURAL_AND_UNDERSERVED_COVERAGE_GAP", "QUALITY_OF_SERVICE_DEFICIT", "AFFORDABILITY_BARRIER", "DIGITAL_DIVIDE_PERSISTENT", "INTEROPERABILITY_AND_STANDARDS_GAP", "CYBERSECURITY_AND_RESILIENCE_GAP", "STATE_OWNED_TELECOM_GOVERNANCE_GAP"]
     digest: "Tests spectrum management, universal service, backbone and international connectivity, data centers and cloud, market structure and regulation, rural and underserved coverage, quality of service, affordability, digital divide, interoperability, cybersecurity and SOE governance against the plan's connectivity, industrial, security and inclusion objectives."
     required_fields: ["system_flag"]
@@ -484,5 +549,6 @@ libraries:
     path: ./libraries/china-watershed-afforestation/LIBRARY.md
     references: ./libraries/china-watershed-afforestation/references/
     triggers: ["afforestation", "reforestation", "desertification", "watershed", "soil conservation", "shelterbelt", "Three-North", "forest carbon", "carbon credit", "CCER", "ecosystem restoration", "آبخیزداری", "جنگل‌کاری", "بیابان‌زدایی", "کربن جنگلی"]
+    user_description: "نمونه‌های چین در آبخیزداری و جنگل‌کاری برای مقایسه (فقط فاز ۳)."
     digest: "Status-labelled cases on Chinese watershed, desertification and afforestation programmes, forest-carbon revenue sharing and finance, with institutional prerequisites and shadows of success."
     role: "phase3_benchmark"

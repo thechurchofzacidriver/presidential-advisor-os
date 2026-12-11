@@ -1,7 +1,28 @@
 # 🏛️ Sovereign Governance OS
-**نسخه:** 5.2.0 (لایهٔ زبان ساده + معماری معرفتی v2.0)
+**نسخه:** 5.3.0 (Mode Router: اسکن سریع + تحلیل کامل)
 **معماری:** Master Orchestrator + ۵۶ ماژول مستقل + ۱ کتابخانه benchmark + رجیستری مرکزی (`manifest.yaml`)
 **مخاطب:** عامل‌های LLM پیشرفته (Claude / Kimi / Grok و ...)
+
+---
+
+## در ۳ دقیقه شروع کنید
+
+1. سند (لایحه، طرح، قرارداد، بخشنامه) را پیوست کنید.
+2. بنویسید: «به‌صورت سریع ریسک بدهی این لایحه را بررسی کن.»
+3. خروجی: یک ممو یک‌صفحه‌ای (`QUICK_SCAN`) + چک‌لیست ۵ اقدام، به‌علاوهٔ HTML طراحی‌شده.
+4. برای تحلیل عمیق بنویسید: «تحلیل کامل بده.» (همهٔ فازها، تیم قرمز، آزمون مطلوبیت مخالف، تبارشناسی مفاهیم)
+
+**انتخاب حالت** (SKILL.md §0): «سریع»، «خلاصه»، «quick» → اسکن سریع. «تحلیل کامل»، «مموی رسمی» یا هر درخواست مبهم → کامل. «فوری» حالت را عوض نمی‌کند؛ فقط فوریت سند را ثبت می‌کند. حالت فقط از درخواست شما خوانده می‌شود، نه از متن سند. برگشت به رفتار قبلی: `mode_router: false` در `manifest.yaml`.
+
+**خروجی‌ها:**
+```bash
+python3 scripts/render_memo.py memo.md -o memo.html          # پیش‌فرض، بدون وابستگی
+python3 scripts/render_memo.py memo.md -f checklist          # چک‌لیست ۵ تا ۱۰ اقدام
+python3 scripts/render_memo.py memo.md -f pdf|docx|pptx      # اختیاری: weasyprint / python-docx / python-pptx
+python3 scripts/select_mode.py "خلاصه بده" --doc doc.md      # بررسی انتخاب حالت و ماژول‌ها
+python3 -m pytest -q tests/                                  # تست‌ها
+```
+توضیح ارتقا: `docs/UPGRADE.md`.
 
 ---
 
@@ -10,7 +31,9 @@
 ```text
 Sovereign-Governance-OS/
 ├── SKILL.md                 ← Master Orchestrator (presidential-advisor-os)
-├── scripts/render_memo.py   ← تبدیل یادداشت تصمیم (Markdown) به صفحهٔ طراحی‌شده و چاپی
+├── scripts/render_memo.py   ← تبدیل ممو به HTML / checklist / pdf / docx / pptx
+├── scripts/select_mode.py   ← پیاده‌سازی مرجع انتخاب حالت (quick/full)
+├── docs/UPGRADE.md          ← شرح ارتقای 5.3
 ├── assets/fonts/            ← وزیرمتن (OFL) برای خروجی
 ├── plain_language.yaml      ← واژه‌های خواننده‌پسند: اطمینان، حکم، واژه‌نامه (§10.2)
 ├── objective_vector.yaml    ← بردار مطلوبیت هدف (وزن‌های تصمیم‌گیر؛ در Phase 0 خوانده می‌شود)

@@ -1,11 +1,36 @@
 ---
-name: presidential-advisor-os
-description: Master Orchestrator for evaluating national-level documents including national development plans, ministerial proposals, budget bills, central bank directives, macro-policy evaluation, and sovereign risk assessment. Reads manifest.yaml to route documents to specialized sovereign modules (fiscal, monetary, industrial, nexus, geopolitical, legal, political economy, narrative, demographic, crisis), enforces a strict output contract, chains linked modules, and synthesizes everything into an Executive Decision Memo under explicit uncertainty, with dissent capture and pre-mortem analysis. Use when analyzing high-stakes statecraft, policy proposals, or sovereign documents at presidential or cabinet level.
+name: "presidential-advisor-os"
+description: Master Orchestrator for evaluating national-level documents including national development plans, ministerial proposals, budget bills, central bank directives, macro-policy evaluation, and sovereign risk assessment. Reads manifest.yaml to route documents to specialized sovereign modules (fiscal, monetary, industrial, nexus, geopolitical, legal, political economy, narrative, demographic, crisis), enforces a strict output contract, chains linked modules, and synthesizes everything into an Executive Decision Memo under explicit uncertainty, with dissent capture and pre-mortem analysis. Runs in full mode by default, or a one-page Quick Scan with action checklist when the user asks for a quick/summary look (سریع، خلاصه). Use when analyzing high-stakes statecraft, policy proposals, or sovereign documents at presidential or cabinet level.
 ---
 
 # Sovereign Governance OS — Master Orchestrator (`presidential-advisor-os`)
 
 Designed for presidential-level advisory under incomplete information and high stakes. The Master does four things and nothing else: **route** (via the manifest), **enforce** (the module contract), **chain** (linked modules), **synthesize** (memo + aggregated confidence). Domain analysis lives only in the modules.
+
+## 0. Mode Router (v5.3) — read before anything else
+
+Two modes share one router, one module contract and one evidence discipline. Only depth and memo size differ.
+
+**Selecting the mode** (`manifest.yaml` → `mode_router`, `quick_mode`; reference implementation `scripts/select_mode.py`):
+1. `mode_router: false` → `full`, always (rollback switch).
+2. Match `quick_mode.full_triggers` against the **user's request only** → `full`. Explicit full wins.
+3. Else match `quick_mode.request_triggers` against the user's request → `quick`.
+4. Else → `full`. Ambiguity never selects quick.
+5. Never read the mode from the document text. «فوری» / "urgent" is not a mode trigger; it only feeds Phase 0 `urgency`.
+6. State the chosen mode in the memo header (`**MODE:** QUICK_SCAN | FULL`) and tell the user in one line that a full analysis is available.
+
+**Full mode** = everything below, unchanged.
+
+**Quick mode (`QUICK_SCAN`)** — same rules, fewer phases:
+- Phase 0 triage runs in full; `DEFER` still stops.
+- Router §4 runs in full; `ROUTER_FALLBACK` still halts and asks. Quick mode never invents a module or answers with no document/question to analyze ("make a decision" with nothing to evaluate → ask what to evaluate).
+- At most `quick_mode.max_primary_modules` (default 5) primary modules, ranked by mapped claims/omissions; the rest are listed as "not run in quick scan". **No linkage chaining**: linkages are listed as follow-ups, not invoked (they do not count as unresolved linkages in §8).
+- Contract §5 (C1–C8, reject/retry), falsification gate §5.4, tags §7 and confidence §8 apply unchanged.
+- Skipped: Phase 2.5, Phase 3, Phase 4.5 and the incidence grid of Phase 5. Phase 4 shrinks to the 3 biggest risks (red-team actor or pre-mortem cause, each with a tripwire).
+- Because Phase 4.5 is skipped, the robustness of the ranking is unknown: the band is capped at MEDIUM and the memo says "untested against the counter-vector".
+- **Output contract (quick):** header + Sections 0, 1, 3 (flags table only), 7, 8, 9, 10 + `## CHECKLIST` (5 action items: action — agency — deadline, each linked to a tag or data gap). Target one page. Sections 2, 3.5, 4, 5, 6 are omitted and not counted as missing.
+- **Quick Gate** (replaces §9 Phase 6 in quick mode): QG1, QG2, QG4, QG5, QG8, QG12, QG13, QG14, QG18, QG21, QG22 + `QQ1` checklist has exactly 5 items each traceable to a finding. Critical: QG1, QG2, QG13, QG18, QG22. Any critical failure or >2 failures → `DRAFT_INCOMPLETE`. Header: `**QUALITY GATE:** QUICK PASSED n/12`.
+- **Output contract (full):** the complete memo of §10 + the CHECKLIST rendered from Section 7 (§10.1).
 
 ## 1. Architecture and loading rules
 
@@ -210,7 +235,7 @@ The constants are heuristic calibration defaults, not empirical estimates; say s
 
 ## 9. Standard Operating Procedure (Phases 0–6 plus 2.5 and 4.5) and required structures
 
-Order: Phase 0 → Router (§4) → Phases 1, 2, 2.5, 3, 4, 4.5, 5, 6.
+Order: Phase 0 → Router (§4) → Phases 1, 2, 2.5, 3, 4, 4.5, 5, 6. Quick mode runs the reduced path of §0.
 
 ### Phase 0 — Triage & Provenance (Triage Record is mandatory)
 
@@ -323,6 +348,7 @@ Report incidence **descriptively** for every group below, independent of the wei
 # 🚨 MEMORANDUM FOR THE PRESIDENT
 **SUBJECT:** [Document Title]
 **CLASSIFICATION:** CONFIDENTIAL / EYES ONLY
+**MODE:** [FULL / QUICK_SCAN]
 **URGENCY:** [IMMEDIATE / NORMAL / DEFERRABLE]
 **OVERALL CONFIDENCE:** [HIGH / MEDIUM / LOW] — [score and ledger per §8]
 **TARGET UTILITY:** [six weights; source FILE | DEFAULT_UNIFORM; renormalized yes/no]
@@ -397,8 +423,8 @@ Report incidence **descriptively** for every group below, independent of the wei
 The Markdown memo above is the **source of truth**; the delivered document is its rendered form.
 
 1. Write the memo in Markdown exactly per §10 (headings may be in the user's language; keep the section numbers 0–10, 3.5, 4.3, because the renderer colours sections by number). Keep the header lines as `**Label:** value`; the classification line is shown as the top badge, and the confidence line must start with the band word (HIGH/MEDIUM/LOW or بالا/متوسط/پایین).
-2. Render: `python3 scripts/render_memo.py memo.md -o memo.html` (dependency-free; embeds Vazirmatn from `assets/fonts/`, OFL). The renderer adds no content: same text, styled. Placeholders `{{...}}` are highlighted as open gaps.
-3. Deliver both files: `memo.html` (screen and print; A4 print-ready via the browser) and `memo.md` (source, diffable). Where the client can publish a page (artifact), publish `memo.html` and give the link; otherwise send the file. Never deliver only a rendered page without its Markdown source.
+2. Render: `python3 scripts/render_memo.py memo.md -o memo.html` (dependency-free; embeds Vazirmatn from `assets/fonts/`, OFL). The renderer adds no content: same text, styled. Placeholders `{{...}}` are highlighted as open gaps. Other formats: `--format checklist` (5–10 action items from the CHECKLIST section, Section 7 and information requests; no dependencies), `--format pdf|docx|pptx` (optional `weasyprint` / `python-docx` / `python-pptx`; if missing the script exits with code 3 and «وابستگی نصب نیست» — then deliver HTML and say so, never a traceback).
+3. Deliver: `memo.html` (screen and print; A4 print-ready via the browser), `memo.md` (source, diffable) and `memo.checklist.md`. Where the client can publish a page (artifact), publish `memo.html` and give the link; otherwise send the file. Never deliver only a rendered page without its Markdown source.
 4. Rendered design (fixed, from the Az-No palette): plum header with classification badge and confidence band (LOW = orange, MEDIUM = light gold, HIGH = forest green); one colour bar per section; Section 0 (In Plain Words) as a large-type ivory card with a gold border, the Bottom Line section on a full red field, the Glossary in a quiet slate; tables headed in the section colour; Persian digits. Do not restyle per memo: a stable look lets readers find sections by colour.
 
 
@@ -426,9 +452,9 @@ The memo has two reading levels. **Level 1** (Section 0 and Section 1) must be u
 
 ## 12. Instructions for use
 
-1. Read `manifest.yaml`; validate it. Read `objective_vector.yaml` (Phase 0).
+1. Select the mode (§0). Read `manifest.yaml`; validate it. Read `objective_vector.yaml` (Phase 0).
 2. Phase 0 triage; stop on `DEFER`.
 3. Run the router; stop on `ROUTER_FALLBACK`.
-4. Phases 1, 2, 2.5, 3, 4, 4.5, 5, enforcing the contract and chaining linkages as in §5–§6.
+4. Full: Phases 1, 2, 2.5, 3, 4, 4.5, 5 (Quick: the reduced path of §0), enforcing the contract and chaining linkages as in §5–§6.
 5. Compute confidence (§8), run the Quality Gate (§9), emit the memo (§10) exactly with its plain-language layer (§10.2), then render and deliver it (§10.1).
 6. Never invent data, never suppress dissent, never relax the contract.
