@@ -1,0 +1,185 @@
+# Derived from manifest.yaml by build_manifest.py --write-index. Do not edit.
+generated_from_sha256: f2a93d32b3d004445912b1c11e3fff052d48514032aa82a9d8bfe467c2729a4c
+manifest_version: 6.0.0
+settings:
+  router_confidence_threshold: 0.6
+  max_linkage_depth: 2
+  max_contract_retries: 2
+  min_epistemic_priors: 2
+  falsifier_missing_confidence_cap: 0.3
+  max_genealogy_terms: 8
+  counter_vector_method: rank_reversal
+  uniform_spread_threshold: 0.05
+  mode: full
+  max_primary_modules: 6
+  max_total_invocations: 24
+  quick_max_total_invocations: 12
+  min_route_score: 4
+  genealogy_batch: true
+  confidence_constants:
+    simulated_cap: 0.7
+    degraded_cap: 0.5
+    contra_unresolved: 0.9
+    contra_resolved: 0.97
+    gap_per_item: 0.03
+    gap_cap: 0.3
+    fail_factor: 0.85
+    link_factor: 0.97
+    frag_factor: 0.92
+    band_high: 0.75
+    band_medium: 0.5
+  utility_constants:
+    robust_threshold: 0.5
+    moderate_threshold: 0.2
+    perturbation_delta: 0.1
+quick_mode:
+  max_primary_modules: 5
+  request_triggers:
+  - سریع
+  - خلاصه
+  - اسکن سریع
+  - نگاه سریع
+  - quick
+  - quick scan
+  - fast
+  - summary
+  full_triggers:
+  - تحلیل کامل
+  - مموی رسمی
+  - ممو کامل
+  - full analysis
+  - full memo
+  standard_triggers:
+  - تحلیل استاندارد
+  - ممو استاندارد
+  - standard analysis
+  - standard memo
+master_owned_tags:
+- LEGAL_CONSTRAINT
+- ASSUMPTION_FRAGILITY
+- POLITICAL_ECONOMY_RISK
+- INSUFFICIENT_EVIDENCE
+modules:
+- name: macro-fiscal-dsa
+  d: Evaluates r-g differential, primary balance, and hidden liabilities.
+- name: monetary-trilemma
+  d: Positions policy on the Mundell-Fleming trilemma; tests reaction function,…
+- name: industrial-diagnostics
+  d: Finds the binding growth constraint; audits state capacity, subsidy…
+- name: nexus-cge-engine
+  d: Aggregates water-energy-food-land demands against physical supply and traces…
+- name: geopolitical-risk
+  d: Stress-tests dependencies, payment rails and technology access under maximum…
+- name: legal-constitutional-engine
+  d: Checks hierarchy of norms, agency competence, proportionality, due process and…
+- name: political-economy-engine
+  d: Maps who gains, who can block, and where implementation will drift.
+- name: strategic-narrative-control
+  d: 'Tests whether the policy survives public opinion: frame, flashpoints,…'
+- name: demographic-cohesion-engine
+  d: Assesses long-run human-capital, cohesion and intergenerational effects.
+- name: crisis-black-swan-engine
+  d: Tests redundancy, decision topology, single points of failure and contagion…
+- name: policy-space-auditor
+  d: Audits the text of a foreign contract or agreement for policy-space traps and…
+- name: water-resources-management
+  d: Tests basin balance, water rights, groundwater, storage, drought, flood,…
+- name: justice-rule-of-law
+  d: Tests judicial independence and capacity, court access and delay, legal aid,…
+- name: counterterrorism-organized-crime
+  d: Tests terrorist threat assessment, CT legal framework, terrorist financing and…
+- name: humanitarian-response
+  d: Tests humanitarian needs assessment, coordination architecture, access,…
+- name: tourism
+  d: Tests tourism demand and source-market concentration, carrying capacity,…
+- name: intellectual-property
+  d: Tests IP legal framework, IP office capacity, enforcement and courts, TRIPS…
+- name: standards-metrology
+  d: Tests NQI governance, standards development and adoption, metrology,…
+- name: financial-inclusion-insurance
+  d: Tests account ownership and usage, digital financial services, MSME finance,…
+- name: social-protection
+  d: Tests social assistance coverage, social insurance coverage, pension adequacy…
+- name: rural-development
+  d: Tests rural poverty and livelihoods, land tenure and agrarian structure, rural…
+- name: media-policy
+  d: Tests media pluralism and ownership, public-service broadcasting, press…
+- name: cultural-heritage
+  d: Tests heritage inventory, legal protection, museum and archive capacity,…
+- name: arctic-antarctic-policy
+  d: Tests polar governance and legal frameworks, sovereignty and claims,…
+- name: sports-policy
+  d: Tests sports governance and integrity, anti-doping, mega-event hosting and…
+- name: religious-affairs-religious-cohesion
+  d: Tests religious freedom and legal framework, religious institution governance,…
+- name: drug-policy
+  d: Tests drug-market and prevalence, public health and overdose, supply control…
+- name: prisons-corrections
+  d: Tests prison capacity and overcrowding, pre-trial detention, conditions and…
+- name: elections-democratic-governance
+  d: Tests electoral legal framework, EMB independence and capacity, voter…
+- name: arms-control
+  d: Tests treaty membership and compliance, export-control alignment, WMD and…
+- name: climate-policy
+  d: Tests NDC feasibility, carbon pricing design, adaptation finance, just…
+- name: competition-antitrust
+  d: Tests market concentration, merger control, abuse of dominance, cartels and…
+- name: critical-minerals-mining
+  d: Tests upstream endowment, midstream processing, downstream linkage,…
+- name: customs-trade-facilitation
+  d: Tests customs legal framework, valuation and origin, risk management, single…
+- name: cyber-digital-sovereignty
+  d: Tests critical infrastructure exposure, data sovereignty, supply-chain trust,…
+- name: debt-restructuring
+  d: 'Tests sovereign debt restructuring: sustainability boundary, creditor…'
+- name: defense-strategy
+  d: Tests deterrence credibility, readiness, defense industrial base, procurement…
+- name: education-human-capital
+  d: Tests skills–labor mismatch, education financing, teacher adequacy, learning…
+- name: energy-security-transition
+  d: Tests supply concentration, grid reliability, transition feasibility, subsidy…
+- name: financial-regulation
+  d: Tests banking solvency, macroprudential buffers, shadow banking exposure and…
+- name: food-agriculture-security
+  d: Tests food availability, access and stability against import dependence, yield…
+- name: health-security
+  d: Tests pandemic preparedness, health financing, pharmaceutical and supply-chain…
+- name: housing-urbanization
+  d: Tests housing affordability, urban infrastructure adequacy, land-market…
+- name: labor-employment
+  d: Tests labor demand–supply balance, informality, wage dynamics, social…
+- name: maritime-ocean-policy
+  d: Tests maritime domain awareness, port and shipping dependency, chokepoint…
+- name: migration-diaspora
+  d: Tests labor migration, forced displacement, diaspora engagement, remittance…
+- name: nuclear-policy
+  d: Tests nuclear power feasibility, fuel-cycle dependency, regulatory…
+- name: offensive-sanctions-design
+  d: 'Designs a state''s own lawful coercive sanctions: tests legal basis, targeting…'
+- name: procurement-integrity
+  d: Tests public procurement legal framework, sole-source and emergency…
+- name: public-administration-reform
+  d: Tests state capacity, civil service quality, regulatory quality,…
+- name: public-diplomacy
+  d: Tests narrative coherence, messenger credibility, cultural and educational…
+- name: sovereign-wealth-fund
+  d: Tests mandate and governance, funding and withdrawal rules, asset allocation,…
+- name: space-policy
+  d: Tests launch and orbital access, satellite capacity, ground segment, orbit and…
+- name: statistics-data-infrastructure
+  d: Tests national statistical system capacity, data governance, register and…
+- name: tech-ai-governance
+  d: Tests AI capability, compute and semiconductor dependency, talent pipeline, AI…
+- name: telecommunications-digital-infrastructure
+  d: Tests spectrum management, universal service, backbone and international…
+libraries:
+- name: china-watershed-afforestation
+  path: ./libraries/china-watershed-afforestation/LIBRARY.md
+  d: Status-labelled cases on Chinese watershed, desertification and afforestation programmes, forest-carbon…
+  triggers_top:
+  - afforestation
+  - reforestation
+  - desertification
+  - watershed
+  - soil conservation
+  - shelterbelt

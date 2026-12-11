@@ -18,7 +18,8 @@
 # libraries (separate section below): benchmark libraries consulted by the Master in Phase 3. They own NO tags and return
 # `library_output` rows, not `module_output`. Schema: name, path, references (folder), triggers, digest, role.
 
-manifest_version: "5.3.0"
+manifest_version: "6.0.0"
+schema_version: 2
 os_name: "sovereign-governance-os"
 orchestrator: "presidential-advisor-os"
 
@@ -28,6 +29,7 @@ quick_mode:
   max_primary_modules: 5          # hop-0 modules only; no linkage chaining in quick mode
   request_triggers: ["سریع", "خلاصه", "اسکن سریع", "نگاه سریع", "quick", "quick scan", "fast", "summary"]
   full_triggers: ["تحلیل کامل", "مموی رسمی", "ممو کامل", "full analysis", "full memo"]
+  standard_triggers: ["تحلیل استاندارد", "ممو استاندارد", "standard analysis", "standard memo"]
   # Triggers are matched against the USER'S REQUEST only, never against the document text.
   # "فوری"/"urgent" is deliberately NOT a trigger: it sets Phase 0 urgency, not analysis depth.
 
@@ -40,6 +42,31 @@ settings:                         # router tunables (defaults used by the Master
   max_genealogy_terms: 8                  # Phase 2.5: max contested concepts audited per memo
   counter_vector_method: "rank_reversal"  # Phase 4.5: "rank_reversal" | "complement"
   uniform_spread_threshold: 0.05          # Phase 4.5: max(w)-min(w) below this => counter-vector test is vacuous; run perturbation instead
+  # v6: execution modes & invocation budget (see SKILL.md §0)
+  mode: full                              # default when the request names no mode: quick | standard | full
+  max_primary_modules: 6                  # standard mode only (quick uses quick_mode.max_primary_modules)
+  max_total_invocations: 24               # standard mode; every call incl. retries & genealogy = 1 unit
+  quick_max_total_invocations: 12         # quick mode budget
+  min_route_score: 4                      # route.py: candidate needs score >= this (≈ 2 distinct trigger hits)
+  genealogy_batch: true                   # Phase 2.5: one request per module, not per term
+  # v6: §8 confidence constants — heuristic calibration defaults, NOT empirical estimates; the ONLY place to change them
+  confidence_constants:
+    simulated_cap: 0.70
+    degraded_cap: 0.50
+    contra_unresolved: 0.90
+    contra_resolved: 0.97
+    gap_per_item: 0.03
+    gap_cap: 0.30
+    fail_factor: 0.85
+    link_factor: 0.97
+    frag_factor: 0.92
+    band_high: 0.75
+    band_medium: 0.50
+  # v6: Phase 4.5 constants (heuristic)
+  utility_constants:
+    robust_threshold: 0.50
+    moderate_threshold: 0.20
+    perturbation_delta: 0.10
 
 # GLOBAL CONTRACT (v5.0.0): every module, regardless of its own required_fields, must return `epistemic_priors`
 # (>= settings.min_epistemic_priors entries, each with concept / assumed_definition / source_of_assumption / falsifiable_by).
@@ -55,6 +82,7 @@ master_owned_tags:
 modules:
   - name: macro-fiscal-dsa
     path: ./modules/macro-fiscal-dsa/MODULE.md
+    sha256: "09a715598868656ddabc614544130c53567780045510528e1d61eb75a7b9c6ac"
     references: ./modules/macro-fiscal-dsa/references.md
     triggers: ["budget", "deficit", "sovereign debt", "debt", "bond", "PPP", "public-private partnership", "SOE debt", "sovereign guarantee", "state guarantee", "off-budget", "fiscal multiplier", "tax policy", "tax holiday", "contingent liability", "subsidy", "subsidies", "بدهی دولت", "کسری بودجه", "پایداری مالی", "ضمانت دولتی", "یارانه", "بودجه"]
     user_description: "پایداری بدهی دولت، کسری بودجه، ضمانت‌ها و بدهی‌های پنهان را می‌سنجد."
@@ -63,6 +91,7 @@ modules:
 
   - name: monetary-trilemma
     path: ./modules/monetary-trilemma/MODULE.md
+    sha256: "5d4819198e1eb89667576533debb281c9786e938a05dd0dcd0983876ac81bfe9"
     references: ./modules/monetary-trilemma/references.md
     triggers: ["interest rate", "policy rate", "inflation", "FX reserves", "reserves", "exchange rate", "currency peg", "peg", "capital controls", "central bank", "monetary policy", "REER", "FX market", "نرخ ارز", "تورم", "ذخایر ارزی", "بانک مرکزی", "نرخ بهره"]
     user_description: "نرخ ارز، تورم، ذخایر ارزی و سیاست بانک مرکزی را بررسی می‌کند."
@@ -71,6 +100,7 @@ modules:
 
   - name: industrial-diagnostics
     path: ./modules/industrial-diagnostics/MODULE.md
+    sha256: "88e7c10a0008c27dcbaea4efa623e96ae0e077e3c2f22501c938886f8ceb0c3b"
     references: ./modules/industrial-diagnostics/references.md
     triggers: ["tariff", "special economic zone", "SEZ", "value chain", "comparative advantage", "export promotion", "import substitution", "industrial policy", "national champion", "local content", "subsidy", "subsidies", "سیاست صنعتی", "تولید داخلی", "زنجیره ارزش", "صادرات صنعتی"]
     user_description: "سیاست صنعتی، پیچیدگی اقتصادی و ظرفیت تولید را ارزیابی می‌کند."
@@ -79,6 +109,7 @@ modules:
 
   - name: nexus-cge-engine
     path: ./modules/nexus-cge-engine/MODULE.md
+    sha256: "151d9caffa1ca1ed7affcd3d5ae4a0ee96a5dc52446ede8c128c8ca90d8e4fa1"
     references: ./modules/nexus-cge-engine/references.md
     triggers: ["water", "energy", "power grid", "agriculture", "irrigation", "land use", "ecology", "environmental flow", "climate adaptation", "desalination", "food security", "آب و انرژی", "اثر زنجیره‌ای", "تعادل عمومی"]
     user_description: "اثر زنجیره‌ای سیاست بر آب، انرژی، غذا و کل اقتصاد را شبیه‌سازی می‌کند."
@@ -87,6 +118,7 @@ modules:
 
   - name: geopolitical-risk
     path: ./modules/geopolitical-risk/MODULE.md
+    sha256: "801454fcdeaf96c0ffa7d806222b5451d066cd7a9311f06efb82873f1ca74d3b"
     references: ./modules/geopolitical-risk/references.md
     triggers: ["sanctions", "export controls", "SWIFT", "supply chain", "chokepoint", "FDI", "bilateral treaty", "embargo", "dual-use", "technology access", "foreign supplier", "bloc alignment", "تحریم", "ریسک ژئوپلیتیک", "قیمت نفت", "روابط خارجی"]
     user_description: "تحریم، رقابت قدرت‌ها و ریسک ژئوپلیتیک یک تصمیم را می‌سنجد."
@@ -96,6 +128,7 @@ modules:
 
   - name: legal-constitutional-engine
     path: ./modules/legal-constitutional-engine/MODULE.md
+    sha256: "fd04f9d86b161b2fa6a3092c4fe0c3e90c421e9c28e27d2e2e85457af24ddef3"
     references: ./modules/legal-constitutional-engine/references.md
     triggers: ["constitution", "statute", "decree", "ultra vires", "proportionality", "treaty", "legal basis", "parliamentary approval", "jurisdiction", "organic law", "regulatory impact assessment", "judicial review", "fundamental rights", "قانون اساسی", "مغایرت قانونی", "معاهده", "حقوقی"]
     user_description: "سازگاری سند با قانون اساسی، قوانین و معاهدات را بررسی می‌کند."
@@ -105,6 +138,7 @@ modules:
 
   - name: political-economy-engine
     path: ./modules/political-economy-engine/MODULE.md
+    sha256: "d987a942a99da4d4883e3858bb0273a9f9ca074f07a189d3e6587b73d700ba6e"
     references: ./modules/political-economy-engine/references.md
     triggers: ["rent-seeking", "lobbying", "veto player", "patronage", "regulatory capture", "sole-source", "sole partner", "exclusive license", "preferred partner", "social contract", "implementation resistance", "رانت", "ذی‌نفع", "گروه فشار", "اقتصاد سیاسی", "بدون مناقصه"]
     user_description: "برندگان و بازندگان، رانت و گروه‌های ذی‌نفوذ را شناسایی می‌کند."
@@ -113,6 +147,7 @@ modules:
 
   - name: strategic-narrative-control
     path: ./modules/strategic-narrative-control/MODULE.md
+    sha256: "5ab818edb063022299168f7f6344e78b3d9c56191a9c68c604f6c41f1d455d7e"
     references: ./modules/strategic-narrative-control/references.md
     triggers: ["public announcement", "framing", "backlash", "trust deficit", "austerity", "tax hike", "privatization", "subsidy reform", "media strategy", "protest", "public opinion", "communication plan", "روایت", "افکار عمومی", "اعتماد عمومی", "اطلاع‌رسانی"]
     user_description: "روایت رسانه‌ای، پذیرش عمومی و ریسک اعتماد را بررسی می‌کند."
@@ -121,6 +156,7 @@ modules:
 
   - name: demographic-cohesion-engine
     path: ./modules/demographic-cohesion-engine/MODULE.md
+    sha256: "76e3a56bf2864a574c5e25d8a84d66c2cdc1f14c12bf9c03a37e2efbd8901094"
     references: ./modules/demographic-cohesion-engine/references.md
     triggers: ["brain drain", "emigration", "migration", "birth rate", "aging", "pension", "ethnic tension", "regional disparity", "youth unemployment", "social mobility", "intergenerational", "جمعیت", "انسجام اجتماعی", "سالمندی", "مهاجرت داخلی"]
     user_description: "اثر سیاست بر جمعیت، نسل‌ها، مناطق و انسجام اجتماعی را می‌سنجد."
@@ -129,6 +165,7 @@ modules:
 
   - name: crisis-black-swan-engine
     path: ./modules/crisis-black-swan-engine/MODULE.md
+    sha256: "90f689a11db9f7745e58a79fd92ff1e7b479208bbccadb45f2700024f36f6e42"
     references: ./modules/crisis-black-swan-engine/references.md
     triggers: ["pandemic", "war", "mobilization", "market crash", "cyberattack", "grid collapse", "blackout", "natural disaster", "black swan", "state of emergency", "contingency fund", "sudden stop", "supply rupture", "بحران", "شوک", "قوی سیاه", "تاب‌آوری"]
     user_description: "شوک‌ها، بحران‌های نادر و تاب‌آوری را آزمون می‌کند."
@@ -137,6 +174,7 @@ modules:
 
   - name: policy-space-auditor
     path: ./modules/policy-space-auditor/MODULE.md
+    sha256: "820064a452c7f500c40267c279749dac2fda1f87973505dd557f53874f96389b"
     references: ./modules/policy-space-auditor/references.md
     triggers: ["joint venture", "JV", "FDI contract", "investment contract", "trade agreement", "offtake agreement", "concession", "local content", "technology transfer", "TRIMs", "force majeure", "profit repatriation", "negotiation package", "policy space", "بررسی قرارداد", "فضای سیاستی", "محتوای داخلی", "انتقال فناوری", "بسته مذاکره", "قرارداد خارجی", "سرمایه‌گذاری خارجی", "مذاکره"]
     user_description: "فضای سیاستی، اهرم‌ها و بستهٔ مذاکره در قراردادهای خارجی را ممیزی می‌کند."
@@ -148,6 +186,7 @@ modules:
   # --- Priority 1 Modules ---
   - name: water-resources-management
     path: ./modules/water-resources-management/MODULE.md
+    sha256: "cf314787ed3cb84e134917faf0d97bcf1d518d36e75617de833c29706ced7e78"
     references: ./modules/water-resources-management/references.md
     triggers: ["water resources", "water management", "water supply", "water balance", "basin", "river basin", "aquifer", "groundwater", "surface water", "water rights", "water allocation", "water permit", "storage", "dam", "reservoir", "drought", "flood", "transboundary water", "water quality", "sanitation", "wastewater", "water tariff", "non-revenue water", "NRW", "utility", "ecological flow", "environmental flow", "water stress", "water scarcity", "irrigation efficiency", "آب", "کم‌آبی", "سد", "آبخوان"]
     user_description: "مدیریت منابع آب، کم‌آبی و حکمرانی آب را بررسی می‌کند."
@@ -157,6 +196,7 @@ modules:
 
   - name: justice-rule-of-law
     path: ./modules/justice-rule-of-law/MODULE.md
+    sha256: "493fa2decfca80318b73241edee854e6c8e0b20622df1f329d1346c305ef6ba2"
     references: ./modules/justice-rule-of-law/references.md
     triggers: ["justice", "rule of law", "judicial independence", "courts", "judiciary", "court backlog", "access to justice", "legal aid", "prosecution", "public prosecutor", "criminal justice", "prisons", "detention", "pre-trial detention", "commercial courts", "insolvency", "contract enforcement", "arbitration", "ADR", "administrative courts", "judicial review", "ombudsman", "legal reform", "judicial corruption", "customary justice", "transitional justice", "truth commission", "enforcement of judgments", "legal profession", "bar association", "حاکمیت قانون", "قوه قضاییه", "دادرسی"]
     user_description: "استقلال قضایی، حاکمیت قانون و دسترسی به عدالت را می‌سنجد."
@@ -166,6 +206,7 @@ modules:
 
   - name: counterterrorism-organized-crime
     path: ./modules/counterterrorism-organized-crime/MODULE.md
+    sha256: "495ae0adb6db1b9cee92af409b338d6383a720bad633b55c893b925270f61010"
     references: ./modules/counterterrorism-organized-crime/references.md
     triggers: ["counterterrorism", "counter-terrorism", "terrorism", "terrorist", "terrorist financing", "AML", "CFT", "anti-money laundering", "FATF", "FIU", "UNSCR 1267", "UNSCR 1373", "foreign fighters", "radicalization", "CVE", "deradicalization", "reintegration", "organized crime", "transnational organized crime", "UNTOC", "Palermo Convention", "narcotics", "drug trafficking", "human trafficking", "migrant smuggling", "extortion", "wildlife trafficking", "counterfeit", "illegal mining", "state capture", "asset recovery", "confiscation", "witness protection", "Interpol", "Europol", "Afripol", "crime-terror nexus", "پول‌شویی", "قاچاق", "جرم سازمان‌یافته", "تروریسم"]
     user_description: "تروریسم، جرم سازمان‌یافته و پول‌شویی را بررسی می‌کند."
@@ -175,6 +216,7 @@ modules:
 
   - name: humanitarian-response
     path: ./modules/humanitarian-response/MODULE.md
+    sha256: "8ad0896a950c4fdc92d820cb8a0e0a371f60bacd70951d1bbb7e06b057e0a455"
     references: ./modules/humanitarian-response/references.md
     triggers: ["humanitarian", "humanitarian response", "humanitarian crisis", "disaster response", "disaster management", "emergency response", "needs assessment", "MIRA", "IPC", "INFORM", "cluster system", "OCHA", "humanitarian coordination", "humanitarian access", "protection of civilians", "IDP", "refugee", "displacement", "shelter", "NFI", "camp management", "CCCM", "WASH", "emergency health", "food assistance", "nutrition", "CMAM", "logistics cluster", "localization", "Grand Bargain", "CERF", "CBPF", "humanitarian principles", "PSEA", "early recovery", "AAP", "accountability to affected populations", "Sphere Standards", "IHL", "humanitarian notification", "deconfliction", "امداد", "آوارگان", "بحران انسانی"]
     user_description: "پاسخ بشردوستانه، امداد و آوارگی را ارزیابی می‌کند."
@@ -186,6 +228,7 @@ modules:
   # --- Priority 2 Modules ---
   - name: tourism
     path: ./modules/tourism/MODULE.md
+    sha256: "7e2d44f66e368f21183a7cc4408732d7607fbf24af2e5e664e4d159e09ca65ab"
     references: ./modules/tourism/references.md
     triggers: ["tourism", "tourist", "visitor", "arrivals", "receipts", "destination", "DMO", "destination management", "carrying capacity", "overtourism", "heritage tourism", "cultural tourism", "eco-tourism", "sustainable tourism", "visa policy", "air connectivity", "open skies", "cruise", "accommodation", "short-term rental", "seasonality", "tourism satellite account", "TSA", "UNWTO", "WTTC", "Travel and Tourism Competitiveness", "گردشگری", "توریسم"]
     user_description: "سیاست گردشگری و درآمد و اثر آن را بررسی می‌کند."
@@ -195,6 +238,7 @@ modules:
 
   - name: intellectual-property
     path: ./modules/intellectual-property/MODULE.md
+    sha256: "b671e544fcdfcb3bb822f8341af8d6ee5145ba5073cb42f99455dc077cd751bb"
     references: ./modules/intellectual-property/references.md
     triggers: ["intellectual property", "IP", "patent", "trademark", "copyright", "trade secret", "design", "geographical indication", "GI", "TRIPS", "WIPO", "PCT", "Madrid", "Berne", "Paris Convention", "compulsory licensing", "parallel import", "data exclusivity", "patent term extension", "technology transfer", "licensing", "patent pool", "Medicines Patent Pool", "access to medicines", "TRIPS waiver", "traditional knowledge", "genetic resources", "Nagoya Protocol", "folklore", "UPOV", "plant variety", "farmers rights", "IP enforcement", "counterfeit", "IP office", "IP education", "مالکیت فکری", "پتنت", "انتقال فناوری"]
     user_description: "مالکیت فکری، ثبت اختراع و انتقال فناوری را بررسی می‌کند."
@@ -204,6 +248,7 @@ modules:
 
   - name: standards-metrology
     path: ./modules/standards-metrology/MODULE.md
+    sha256: "63e16ea9ba77647d21e210c19573e9b9d1475227d5a68cbc835136c883aaedd1"
     references: ./modules/standards-metrology/references.md
     triggers: ["standards", "metrology", "accreditation", "conformity assessment", "NQI", "quality infrastructure", "ISO", "IEC", "ITU", "Codex", "TBT", "technical barriers to trade", "SPS", "food safety", "laboratory", "testing", "certification", "inspection", "calibration", "traceability", "legal metrology", "BIPM", "OIML", "ILAC", "IAF", "mutual recognition", "MRA", "equivalence", "CE marking", "product safety", "market surveillance", "standards adoption", "ISO 17025", "ISO 27001", "ISO 14064", "GHG Protocol", "GS1", "due diligence standards", "استاندارد", "کیفیت", "اندازه‌شناسی"]
     user_description: "استاندارد، کیفیت و اندازه‌شناسی را بررسی می‌کند."
@@ -213,6 +258,7 @@ modules:
 
   - name: financial-inclusion-insurance
     path: ./modules/financial-inclusion-insurance/MODULE.md
+    sha256: "0f789e90a86d44f8ff14db9ce5d646bb7333bf5571ee52fa6bd3564d6f7bd799"
     references: ./modules/financial-inclusion-insurance/references.md
     triggers: ["financial inclusion", "account ownership", "unbanked", "banked", "Findex", "mobile money", "digital financial services", "DFS", "fintech", "agent network", "MSME finance", "SME finance", "credit registry", "credit bureau", "secured transactions", "collateral registry", "payments", "RTGS", "ACH", "remittances", "cross-border payments", "insurance", "insurance penetration", "microinsurance", "index insurance", "agricultural insurance", "catastrophe risk pool", "consumer protection", "market conduct", "over-indebtedness", "financial literacy", "financial capability", "SACCO", "ROSCA", "VSLS", "gender gap in finance", "rural finance", "national financial inclusion strategy", "NFIS", "interoperability", "open banking", "شمول مالی", "بیمه", "خرد مالی"]
     user_description: "دسترسی مالی، بیمه و خرد‌مالی را ارزیابی می‌کند."
@@ -222,6 +268,7 @@ modules:
 
   - name: social-protection
     path: ./modules/social-protection/MODULE.md
+    sha256: "661a5f990e011c25353642bb95d26770f66155a7c460fb0f7ff81030c521d62a"
     references: ./modules/social-protection/references.md
     triggers: ["social protection", "social assistance", "cash transfer", "conditional cash transfer", "CCT", "food assistance", "school feeding", "public works", "workfare", "social insurance", "pension", "social pension", "health insurance", "unemployment insurance", "work injury", "maternity benefit", "targeting", "proxy means test", "PMT", "social registry", "G2P", "shock-responsive social protection", "adaptive social protection", "disability benefit", "child grant", "child protection", "informality", "portability", "social safety net", "social security", "ILO Social Protection Floors", "SPF", "graduation", "BRAC graduation", "رفاه", "حمایت اجتماعی", "یارانه نقدی", "بازنشستگی"]
     user_description: "یارانهٔ نقدی، رفاه اجتماعی و شبکهٔ حمایتی را بررسی می‌کند."
@@ -231,6 +278,7 @@ modules:
 
   - name: rural-development
     path: ./modules/rural-development/MODULE.md
+    sha256: "9735dd802390174fbc2957632ce19382d9cfa263d4595b5ea071e7305d6af92f"
     references: ./modules/rural-development/references.md
     triggers: ["rural development", "rural poverty", "rural livelihoods", "rural infrastructure", "rural roads", "rural electrification", "rural connectivity", "non-farm economy", "rural non-farm", "value chain", "market access", "smallholder", "cooperative", "producer organization", "contract farming", "outgrower", "rural finance", "rural credit", "extension services", "agricultural extension", "rural-urban linkages", "remittances", "rural governance", "community institutions", "water user association", "agrarian reform", "land concentration", "landlessness", "urban bias", "rural services", "rural health", "rural education", "rural security", "rural conflict", "روستا", "توسعه روستایی"]
     user_description: "توسعهٔ روستایی و معیشت روستا را بررسی می‌کند."
@@ -240,6 +288,7 @@ modules:
 
   - name: media-policy
     path: ./modules/media-policy/MODULE.md
+    sha256: "c06ec1251de929c34798d7d951b904c65c1e744ad63fe95ab1e0a8d37d5a4753"
     references: ./modules/media-policy/references.md
     triggers: ["media policy", "media", "press", "press freedom", "journalist", "journalism", "public service broadcasting", "PSB", "BBC", "state media", "media ownership", "media pluralism", "media concentration", "advertising", "media viability", "broadcasting", "spectrum", "must-carry", "digital switchover", "online platform", "platform governance", "intermediary liability", "content moderation", "DSA", "Digital Services Act", "Section 230", "disinformation", "misinformation", "information integrity", "fact-checking", "media literacy", "MIL", "political advertising", "elections media", "minority media", "community media", "media resilience", "media transparency", "Pegasus", "surveillance of journalists", "رسانه", "صداوسیما", "آزادی بیان"]
     user_description: "سیاست رسانه، آزادی بیان و تنظیم‌گری رسانه را بررسی می‌کند."
@@ -249,6 +298,7 @@ modules:
 
   - name: cultural-heritage
     path: ./modules/cultural-heritage/MODULE.md
+    sha256: "388b1917830131eff9ba2273e37a2f12e5b5d2e2a5bf2ad747389232af2062ac"
     references: ./modules/cultural-heritage/references.md
     triggers: ["cultural heritage", "heritage", "world heritage", "UNESCO", "archaeology", "archaeological site", "museum", "archive", "intangible heritage", "tangible heritage", "antiquities", "manuscript", "illicit trafficking", "repatriation", "restitution", "looting", "Hague Convention", "1970 Convention", "1972 Convention", "2003 Convention", "underwater heritage", "conservation", "restoration", "site management", "provenance", "cultural property", "indigenous heritage", "میراث فرهنگی", "آثار تاریخی"]
     user_description: "میراث فرهنگی و حفاظت از آن را بررسی می‌کند."
@@ -260,6 +310,7 @@ modules:
   # --- Priority 3 Modules ---
   - name: arctic-antarctic-policy
     path: ./modules/arctic-antarctic-policy/MODULE.md
+    sha256: "b306523ab9029d9c35cc8c2f66f3290edcebea679e3fcb9badb0233a4148f804"
     references: ./modules/arctic-antarctic-policy/references.md
     triggers: ["Arctic", "Antarctic", "polar", "Arctic Council", "Antarctic Treaty", "Svalbard", "Northern Sea Route", "Northwest Passage", "icebreaker", "permafrost", "sea ice", "polar research", "Arctic science", "Antarctic science", "CCAMLR", "Madrid Protocol", "UNCLOS Article 234", "Polar Code", "Indigenous peoples of the Arctic", "Inuit", "Sámi", "Nenets", "Arctic sovereignty", "Arctic shipping", "polar tourism", "Antarctic tourism", "Arctic fisheries", "polar geopolitics", "Polar Silk Road", "Arctic militarization", "polar governance", "قطب شمال", "قطب جنوب"]
     user_description: "سیاست مناطق قطبی را بررسی می‌کند."
@@ -269,6 +320,7 @@ modules:
 
   - name: sports-policy
     path: ./modules/sports-policy/MODULE.md
+    sha256: "c67a9691baed277a1dbd57fc4ed2ae34a85ac6831aec719e56862af59b459f00"
     references: ./modules/sports-policy/references.md
     triggers: ["sports policy", "sports", "sport", "Olympics", "Olympic", "FIFA", "World Cup", "Commonwealth Games", "Asian Games", "mega-event", "stadium", "sports infrastructure", "elite sport", "high performance", "grassroots sport", "community sport", "school sport", "physical education", "PE", "sports economy", "sports industry", "sports tourism", "sports betting", "match-fixing", "anti-doping", "WADA", "NADO", "safeguarding", "athlete welfare", "sports diplomacy", "sports boycott", "Paralympics", "disability sport", "women in sport", "sports governance", "national Olympic committee", "NOC", "sports federation", "sports satellite account", "ورزش", "فوتبال", "المپیک"]
     user_description: "سیاست ورزش و رویدادهای ورزشی را بررسی می‌کند."
@@ -278,6 +330,7 @@ modules:
 
   - name: religious-affairs-religious-cohesion
     path: ./modules/religious-affairs-religious-cohesion/MODULE.md
+    sha256: "ddcd5233b4693cbfa625b79b0e54d5f4cb2898ab2e0c42b0ae80def74bebfc0e"
     references: ./modules/religious-affairs-religious-cohesion/references.md
     triggers: ["religious affairs", "religion", "religious freedom", "freedom of religion", "religious minority", "religious minorities", "blasphemy", "apostasy", "conversion", "proselytism", "religious education", "madrasa", "seminary", "interfaith", "interfaith dialogue", "sectarian", "sectarianism", "Sunni-Shia", "Muslim-Christian", "religious extremism", "religious radicalization", "waqf", "zakat", "sadaqah", "religious endowment", "pilgrimage", "Hajj", "Umrah", "Kumbh Mela", "religious tourism", "religion and state", "secularism", "theocracy", "state religion", "religious law", "personal status law", "sharia", "halakha", "canon law", "religious leadership", "ulama", "imam", "rabbi", "bishop", "religious site", "holy site", "religious media", "religious speech", "hate speech", "religious council", "foreign religious influence", "امور دینی", "مذهب", "اوقاف"]
     user_description: "امور دینی و همزیستی ادیان و مذاهب را بررسی می‌کند."
@@ -287,6 +340,7 @@ modules:
 
   - name: drug-policy
     path: ./modules/drug-policy/MODULE.md
+    sha256: "030d1744f32f3818f245e03277664cb16d6c72e6bd29d58fffe9624ed1931e08"
     references: ./modules/drug-policy/references.md
     triggers: ["drug policy", "drugs", "narcotics", "illicit drugs", "drug trafficking", "drug use", "prevalence", "overdose", "naloxone", "opioid", "opioid substitution therapy", "OST", "methadone", "buprenorphine", "harm reduction", "needle-syringe", "supervised consumption", "drug-checking", "prevention", "treatment", "rehabilitation", "decriminalization", "legalization", "cannabis", "cannabis regulation", "alternative development", "crop substitution", "supply control", "interdiction", "precursor control", "synthetic drugs", "methamphetamine", "fentanyl", "NPS", "UNODC", "INCB", "single convention", "1961 convention", "1988 convention", "drug court", "diversion", "mass incarceration", "drug-related violence", "drug cartels", "مواد مخدر", "اعتیاد", "کاهش آسیب"]
     user_description: "سیاست مواد مخدر و کاهش آسیب را بررسی می‌کند."
@@ -296,6 +350,7 @@ modules:
 
   - name: prisons-corrections
     path: ./modules/prisons-corrections/MODULE.md
+    sha256: "adeb23a7d3d7359b95bdc412ef7f9a61e5076184081c67c8cf6e631ee6fa979e"
     references: ./modules/prisons-corrections/references.md
     triggers: ["prisons", "corrections", "prison", "detention", "detainees", "pre-trial detention", "remand", "overcrowding", "prison conditions", "Mandela Rules", "Bangkok Rules", "rehabilitation", "reintegration", "recidivism", "reoffending", "prison labor", "vocational training in prison", "alternatives to incarceration", "probation", "parole", "community corrections", "electronic monitoring", "restorative justice", "juvenile justice", "juvenile detention", "prison health", "prison mental health", "prison radicalization", "prison inspection", "OPCAT", "National Preventive Mechanism", "NPM", "community service", "diversion", "through-the-gate", "زندان", "مجازات جایگزین"]
     user_description: "زندان، مجازات جایگزین و بازپروری را بررسی می‌کند."
@@ -305,6 +360,7 @@ modules:
 
   - name: elections-democratic-governance
     path: ./modules/elections-democratic-governance/MODULE.md
+    sha256: "e63b1333fb16ba2c3b4a6deb0e9d9b199b1ad273379fd70148fd949e31ae1f75"
     references: ./modules/elections-democratic-governance/references.md
     triggers: ["elections", "electoral", "electoral system", "EMB", "electoral management body", "voter registration", "voter ID", "political parties", "campaign finance", "electoral dispute", "electoral court", "electoral violence", "ballot", "results transmission", "parallel vote tabulation", "PVT", "election observation", "e-voting", "biometric verification", "electoral integrity", "electoral technology", "women in politics", "youth participation", "diaspora voting", "external voting", "democratic governance", "legislature", "opposition", "civil society", "freedom of assembly", "electoral cycle", "post-election transition", "foreign interference", "electoral disinformation", "انتخابات", "مشارکت سیاسی"]
     user_description: "انتخابات و حکمرانی مشارکتی را بررسی می‌کند."
@@ -316,6 +372,7 @@ modules:
   # --- Additional Modules (priority not specified) ---
   - name: arms-control
     path: ./modules/arms-control/MODULE.md
+    sha256: "49d6d8b29ff59b16ca2ea4565ab3521bb2cc0df99e6f4911291afe02f494eacb"
     references: ./modules/arms-control/references.md
     triggers: ["arms control", "non-proliferation", "NPT", "CWC", "BWC", "MTCR", "NSG", "Australia Group", "Wassenaar", "ATT", "Arms Trade Treaty", "New START", "TPNW", "disarmament", "export controls", "dual-use", "weapons of mass destruction", "WMD", "missile", "UAV", "biosecurity", "biosafety", "UNSCR 1540", "UN Register of Conventional Arms", "arms embargo", "end-user certificate", "verification", "OPCW", "IAEA safeguards", "nuclear-weapon-free zone", "کنترل تسلیحات", "منع اشاعه"]
     user_description: "کنترل تسلیحات و منع اشاعه را بررسی می‌کند."
@@ -325,6 +382,7 @@ modules:
 
   - name: climate-policy
     path: ./modules/climate-policy/MODULE.md
+    sha256: "f0272c32dffad42c4436f7d80aef69ffd0c3c9718bd64e9b75931a1cfffabbb3"
     references: ./modules/climate-policy/references.md
     triggers: ["climate policy", "NDC", "Paris Agreement", "carbon pricing", "carbon tax", "ETS", "emissions trading", "net zero", "climate adaptation", "climate finance", "green bond", "just transition", "methane", "UNFCCC", "COP", "carbon border adjustment", "CBAM", "emissions accounting", "تغییر اقلیم", "کربن", "انتشار گازهای گلخانه‌ای"]
     user_description: "سیاست اقلیمی، انتشار کربن و سازگاری را بررسی می‌کند."
@@ -333,6 +391,7 @@ modules:
 
   - name: competition-antitrust
     path: ./modules/competition-antitrust/MODULE.md
+    sha256: "5da7dae63a29f3289dc7cb9fc25edf805172938dc8b60c2c4e793d8fea1514c2"
     references: ./modules/competition-antitrust/references.md
     triggers: ["competition", "antitrust", "market concentration", "HHI", "merger control", "abuse of dominance", "cartel", "bid-rigging", "state aid", "state-owned enterprise", "SOE", "national champion", "digital platform", "gatekeeper", "DMA", "Digital Markets Act", "competition authority", "regulatory capture", "barriers to entry", "market definition", "antitrust enforcement", "competition neutrality", "fair competition review", "انحصار", "رقابت", "ادغام شرکت‌ها"]
     user_description: "انحصار و رقابت در بازار را بررسی می‌کند."
@@ -341,6 +400,7 @@ modules:
 
   - name: critical-minerals-mining
     path: ./modules/critical-minerals-mining/MODULE.md
+    sha256: "af4ec3c2513c0b4f1f0b21f2eb226814e1962338d41f2c9ab8529e7fa261de9f"
     references: ./modules/critical-minerals-mining/references.md
     triggers: ["critical minerals", "rare earths", "lithium", "cobalt", "nickel", "copper", "graphite", "gallium", "germanium", "mining", "mining license", "mining code", "royalty", "beneficiation", "downstream processing", "refining", "smelting", "resource nationalism", "export ban on ore", "mineral supply chain", "resource governance", "EITI", "mining contract", "معدن", "مواد معدنی حیاتی", "لیتیوم"]
     user_description: "معدن و مواد معدنی حیاتی را بررسی می‌کند."
@@ -349,6 +409,7 @@ modules:
 
   - name: customs-trade-facilitation
     path: ./modules/customs-trade-facilitation/MODULE.md
+    sha256: "e8923f4d4895e137c87e3ddb7e796a9d2db8de61b4d440785a0f23edac49bcf2"
     references: ./modules/customs-trade-facilitation/references.md
     triggers: ["customs", "trade facilitation", "tariff", "valuation", "rules of origin", "origin", "single window", "border management", "coordinated border management", "CBM", "transit", "corridor", "AEO", "Authorized Economic Operator", "WTO TFA", "Trade Facilitation Agreement", "Revised Kyoto", "WCO", "HS code", "clearance", "post-clearance audit", "risk management at border", "smuggling", "informal trade", "customs revenue", "export processing zone", "SEZ customs", "e-customs", "گمرک", "تعرفه", "تجارت خارجی", "واردات"]
     user_description: "گمرک، تعرفه و تسهیل تجارت را بررسی می‌کند."
@@ -358,6 +419,7 @@ modules:
 
   - name: cyber-digital-sovereignty
     path: ./modules/cyber-digital-sovereignty/MODULE.md
+    sha256: "4c7456fbc0703f7c97757a762ba6d2726828339f539bbbd6001569f1eaebd557"
     references: ./modules/cyber-digital-sovereignty/references.md
     triggers: ["cyber", "cybersecurity", "critical infrastructure", "data protection", "data localization", "digital sovereignty", "internet governance", "5G", "spectrum", "digital ID", "e-government", "cloud", "encryption", "cyberattack", "ransomware", "information security", "CSIRT", "CERT", "data governance", "امنیت سایبری", "حاکمیت دیجیتال", "داده"]
     user_description: "امنیت سایبری و حاکمیت دیجیتال را بررسی می‌کند."
@@ -367,6 +429,7 @@ modules:
 
   - name: debt-restructuring
     path: ./modules/debt-restructuring/MODULE.md
+    sha256: "9f0ded8fb3329317a92a8777532dcbb5add6228539503178e75de08aefa3a66b"
     references: ./modules/debt-restructuring/references.md
     triggers: ["debt restructuring", "sovereign debt", "debt relief", "haircut", "reprofiling", "Paris Club", "London Club", "Common Framework", "DSSI", "IMF program", "SBA", "EFF", "ECF", "RFI", "collective action clause", "CAC", "pari passu", "holdout", "vulture fund", "exit consent", "comparability of treatment", "financing assurances", "debt exchange", "Eurobond restructuring", "serial restructurer", "contingent liability", "hidden debt", "interim financing", "arrears", "تجدید ساختار بدهی", "نکول", "بازسازی بدهی"]
     user_description: "بازسازی و تجدید ساختار بدهی را بررسی می‌کند."
@@ -376,6 +439,7 @@ modules:
 
   - name: defense-strategy
     path: ./modules/defense-strategy/MODULE.md
+    sha256: "9400d75f0deb297aa1c3807f4f000998b85c4654a2c64c7ad4a8785dee2597a6"
     references: ./modules/defense-strategy/references.md
     triggers: ["defense", "military", "armed forces", "deterrence", "readiness", "procurement", "defense industrial base", "mobilization", "conscription", "alliance", "basing", "arms", "weapons", "civil-military", "defense budget", "war reserve", "munitions", "دفاع", "نظامی", "بودجه دفاعی"]
     user_description: "راهبرد دفاعی و بودجهٔ دفاع را بررسی می‌کند."
@@ -385,6 +449,7 @@ modules:
 
   - name: education-human-capital
     path: ./modules/education-human-capital/MODULE.md
+    sha256: "74e7c0421325c42496fad329117d198a3285c0b531f6624e348f08687645ecf1"
     references: ./modules/education-human-capital/references.md
     triggers: ["education", "school", "learning", "literacy", "numeracy", "teacher", "curriculum", "TVET", "vocational training", "higher education", "university", "research", "PhD", "skills", "human capital", "enrollment", "learning poverty", "PISA", "STEM education", "digital learning", "آموزش", "مدرسه", "دانشگاه", "کنکور"]
     user_description: "آموزش، دانشگاه و سرمایهٔ انسانی را بررسی می‌کند."
@@ -393,6 +458,7 @@ modules:
 
   - name: energy-security-transition
     path: ./modules/energy-security-transition/MODULE.md
+    sha256: "d085a4b09b42ebaca591823f893dd6894bb648395ea25e9d591027e4bf2c8b8e"
     references: ./modules/energy-security-transition/references.md
     triggers: ["energy security", "electricity", "power sector", "generation capacity", "grid reliability", "energy mix", "renewable energy", "solar", "wind", "hydropower", "nuclear power", "LNG", "pipeline", "refinery", "strategic petroleum reserve", "energy transition", "decarbonization", "net zero", "hydrogen", "battery storage", "energy poverty", "load shedding", "electricity subsidy", "fuel subsidy", "energy price shock", "انرژی", "برق", "گاز", "سوخت", "نفت"]
     user_description: "امنیت انرژی، برق، گاز و گذار انرژی را بررسی می‌کند."
@@ -401,6 +467,7 @@ modules:
 
   - name: financial-regulation
     path: ./modules/financial-regulation/MODULE.md
+    sha256: "93872076bab12d6758947344b47654537ae4ffff1ea4c9f84def1f4662894366"
     references: ./modules/financial-regulation/references.md
     triggers: ["banking", "bank", "capital adequacy", "NPL", "non-performing loan", "shadow banking", "capital market", "stock exchange", "bond market", "insurance", "deposit insurance", "macroprudential", "microprudential", "financial stability", "systemic risk", "credit growth", "fintech", "payment system", "نظارت بانکی", "بانک", "بازار سرمایه", "ثبات مالی"]
     user_description: "نظارت بانکی و ثبات مالی را بررسی می‌کند."
@@ -410,6 +477,7 @@ modules:
 
   - name: food-agriculture-security
     path: ./modules/food-agriculture-security/MODULE.md
+    sha256: "d8f4ee5b0f163b0b260b28a48cca1148981b2aabfde36366bc0bc4d08611e1cb"
     references: ./modules/food-agriculture-security/references.md
     triggers: ["food security", "agriculture", "crop", "yield", "fertilizer", "seed", "food import", "stockpile", "strategic grain reserve", "land tenure", "smallholder", "agri subsidy", "food price", "hunger", "malnutrition", "agri export", "food processing", "irrigation", "farm income", "minimum support price", "امنیت غذایی", "کشاورزی", "گندم"]
     user_description: "امنیت غذایی و کشاورزی را بررسی می‌کند."
@@ -418,6 +486,7 @@ modules:
 
   - name: health-security
     path: ./modules/health-security/MODULE.md
+    sha256: "f1febecdfa51d5ba8b250c5e3302b3b6e2b1808a3c9d92cc56f5a792e827777f"
     references: ./modules/health-security/references.md
     triggers: ["health", "pandemic", "epidemic", "hospital", "primary care", "pharmaceutical", "vaccine", "drug", "medicine", "health insurance", "health financing", "health workforce", "disease surveillance", "universal health coverage", "UHC", "mortality", "morbidity", "essential medicines", "IHR", "out-of-pocket", "سلامت", "بهداشت", "همه‌گیری", "دارو"]
     user_description: "نظام سلامت و آمادگی در برابر همه‌گیری را بررسی می‌کند."
@@ -427,6 +496,7 @@ modules:
 
   - name: housing-urbanization
     path: ./modules/housing-urbanization/MODULE.md
+    sha256: "7e588a89edf33a18d9a0b35b444f5358e15d48f24fca0d4a6c9ee1da7c975c4c"
     references: ./modules/housing-urbanization/references.md
     triggers: ["housing", "housing affordability", "real estate", "rent", "mortgage", "urbanization", "urban planning", "city", "municipal", "municipal finance", "land market", "land titling", "zoning", "informal settlement", "slum", "urban infrastructure", "water supply", "sanitation", "transit", "transit-oriented development", "TOD", "urban climate", "flood", "heat island", "مسکن", "اجاره", "شهرسازی"]
     user_description: "مسکن و شهرنشینی را بررسی می‌کند."
@@ -435,6 +505,7 @@ modules:
 
   - name: labor-employment
     path: ./modules/labor-employment/MODULE.md
+    sha256: "0c70ccfc55f6ee93c3df176fbdd749f467c1fa51bdc9032184fb85a7863def7c"
     references: ./modules/labor-employment/references.md
     triggers: ["labor", "labour", "employment", "unemployment", "job creation", "informality", "informal sector", "wage", "minimum wage", "social protection", "social insurance", "pension", "active labor market", "ALMP", "NEET", "youth unemployment", "labor inspection", "collective bargaining", "decent work", "job quality", "اشتغال", "بیکاری", "دستمزد", "بازار کار"]
     user_description: "بازار کار، اشتغال و دستمزد را بررسی می‌کند."
@@ -443,6 +514,7 @@ modules:
 
   - name: maritime-ocean-policy
     path: ./modules/maritime-ocean-policy/MODULE.md
+    sha256: "ce674c8e519e9536ec707d58c2e5b97260bcf053f041ed76dce45c020cde1dc8"
     references: ./modules/maritime-ocean-policy/references.md
     triggers: ["maritime", "ocean policy", "EEZ", "exclusive economic zone", "UNCLOS", "port", "shipping", "fleet", "flag state", "chokepoint", "Strait of Hormuz", "Bab el-Mandeb", "Suez", "Malacca", "Panama Canal", "Taiwan Strait", "fisheries", "IUU fishing", "blue economy", "marine spatial planning", "coast guard", "navy", "maritime boundary", "maritime dispute", "BBNJ", "high seas treaty", "IMO", "ISPS", "port security", "MDA", "maritime domain awareness", "دریا", "بندر", "کشتیرانی"]
     user_description: "سیاست دریایی، بنادر و کشتیرانی را بررسی می‌کند."
@@ -452,6 +524,7 @@ modules:
 
   - name: migration-diaspora
     path: ./modules/migration-diaspora/MODULE.md
+    sha256: "e6b58ce0ab5144879fcf63a210b25190a0a07dd05a336f7d148cfb74275645d2"
     references: ./modules/migration-diaspora/references.md
     triggers: ["migration", "labor migration", "emigration", "immigration", "refugee", "asylum", "IDP", "internally displaced", "diaspora", "remittance", "brain drain", "return migration", "integration", "migrant workers", "irregular migration", "smuggling", "trafficking", "climate displacement", "bilateral labor agreement", "Global Compact on Migration", "مهاجرت", "فرار مغزها", "ایرانیان خارج"]
     user_description: "مهاجرت، فرار مغزها و دیاسپورا را بررسی می‌کند."
@@ -461,6 +534,7 @@ modules:
 
   - name: nuclear-policy
     path: ./modules/nuclear-policy/MODULE.md
+    sha256: "5fd320db594e68eabe1494839bbc889131f81b56654425a307c1173738be25d8"
     references: ./modules/nuclear-policy/references.md
     triggers: ["nuclear power", "nuclear energy", "reactor", "SMR", "small modular reactor", "uranium", "enrichment", "reprocessing", "fuel cycle", "nuclear regulator", "nuclear safety", "IAEA", "safeguards", "Additional Protocol", "NPT", "non-proliferation", "nuclear security", "nuclear waste", "decommissioning", "nuclear liability", "Vienna Convention", "CSC", "dual-use", "nuclear cooperation", "123 agreement", "nuclear export controls", "NSG", "هسته‌ای", "غنی‌سازی"]
     user_description: "سیاست هسته‌ای را بررسی می‌کند."
@@ -470,6 +544,7 @@ modules:
 
   - name: offensive-sanctions-design
     path: ./modules/offensive-sanctions-design/MODULE.md
+    sha256: "0d4923ebc194ba2c32cbad73982095321c6c5ef12df3e145e668ad093c96de2f"
     references: ./modules/offensive-sanctions-design/references.md
     triggers: ["sanctions design", "coercive sanctions", "design sanctions", "asset freeze", "travel ban", "sectoral sanctions", "secondary sanctions", "export controls design", "sanctions effectiveness", "sanctions exit", "snapback", "humanitarian carve-out", "UNSCR 2664", "Magnitsky", "CAATSA", "IEEPA", "EU restrictive measures", "UK sanctions", "counter-sanctions design", "coercive economic statecraft", "economic coercion", "تحریم متقابل", "اهرم فشار"]
     user_description: "طراحی ابزارهای فشار و تحریم متقابل را بررسی می‌کند."
@@ -479,6 +554,7 @@ modules:
 
   - name: procurement-integrity
     path: ./modules/procurement-integrity/MODULE.md
+    sha256: "4f028e60cc8cf5659e267c8f92953167db433883add96327c1d397da134e52e7"
     references: ./modules/procurement-integrity/references.md
     triggers: ["procurement", "public procurement", "tender", "tendering", "sole-source", "direct award", "emergency procurement", "bid-rigging", "collusion", "contract management", "cost overrun", "beneficial ownership", "conflict of interest", "whistleblower", "debarment", "procurement integrity", "open contracting", "OCDS", "e-procurement", "framework agreement", "GPA", "UNCITRAL", "value for money", "procurement review", "مناقصه", "خرید دولتی", "ترک تشریفات"]
     user_description: "سلامت مناقصه و خرید دولتی را بررسی می‌کند."
@@ -488,6 +564,7 @@ modules:
 
   - name: public-administration-reform
     path: ./modules/public-administration-reform/MODULE.md
+    sha256: "aa3d888a465973abb2d204e0b2d7fc1c29c0cf37fdb5d29a796d1acb86d2b137"
     references: ./modules/public-administration-reform/references.md
     triggers: ["public administration", "civil service", "bureaucracy", "state capacity", "regulatory reform", "regulatory impact assessment", "RIA", "anti-corruption", "integrity", "procurement integrity", "decentralization", "local government", "administrative burden", "red tape", "e-government", "digital government", "performance management", "delivery unit", "implementation capacity", "public sector reform", "اصلاح اداری", "بوروکراسی", "ساختار دولت"]
     user_description: "اصلاح ساختار اداری دولت را بررسی می‌کند."
@@ -496,6 +573,7 @@ modules:
 
   - name: public-diplomacy
     path: ./modules/public-diplomacy/MODULE.md
+    sha256: "626675ecb17dc63e1753b980533a287534be55bc67865f1bee94d736f697576e"
     references: ./modules/public-diplomacy/references.md
     triggers: ["public diplomacy", "soft power", "nation branding", "strategic communication", "cultural diplomacy", "educational exchange", "international broadcasting", "digital diplomacy", "counter-disinformation", "disinformation", "media reach", "diaspora diplomacy", "cultural institute", "scholarship program", "alumni network", "foreign audience", "international opinion", "public opinion abroad", "people-to-people exchange", "دیپلماسی عمومی", "تصویر کشور"]
     user_description: "دیپلماسی عمومی و تصویر کشور را بررسی می‌کند."
@@ -504,6 +582,7 @@ modules:
 
   - name: sovereign-wealth-fund
     path: ./modules/sovereign-wealth-fund/MODULE.md
+    sha256: "a712afb0296c49050746272615ffdf826c25649184f9d15361ddf4671f657666"
     references: ./modules/sovereign-wealth-fund/references.md
     triggers: ["sovereign wealth fund", "SWF", "stabilization fund", "savings fund", "future generations fund", "resource fund", "commodity fund", "pension reserve fund", "development fund", "Santiago Principles", "Norway model", "Chile ESSF", "Temasek", "Khazanah", "INA Indonesia", "Alaska Permanent Fund", "fund governance", "fiscal rule", "صندوق توسعه ملی", "صندوق ثروت"]
     user_description: "صندوق ثروت ملی و مدیریت آن را بررسی می‌کند."
@@ -512,6 +591,7 @@ modules:
 
   - name: space-policy
     path: ./modules/space-policy/MODULE.md
+    sha256: "442db41288114ac692025c7ed8961afb6e7c9d93de9c2ebfb40e54b1373b9cfb"
     references: ./modules/space-policy/references.md
     triggers: ["space policy", "space program", "satellite", "launch vehicle", "rocket", "earth observation", "remote sensing", "navigation", "GNSS", "GPS", "Galileo", "BeiDou", "GLONASS", "satellite communications", "SATCOM", "LEO constellation", "GEO", "orbital slot", "spectrum filing", "ITU", "ground station", "space industrial base", "counter-space", "ASAT", "space debris", "Outer Space Treaty", "Artemis Accords", "COPUOS", "space security", "space agency", "فضا", "ماهواره"]
     user_description: "سیاست فضایی و ماهواره را بررسی می‌کند."
@@ -521,6 +601,7 @@ modules:
 
   - name: statistics-data-infrastructure
     path: ./modules/statistics-data-infrastructure/MODULE.md
+    sha256: "a43f796f0d3b9ed9fe1973725ee364dc3d8922f6442cebab6663fba61a37a302"
     references: ./modules/statistics-data-infrastructure/references.md
     triggers: ["statistics", "statistical system", "national statistical office", "NSO", "census", "household survey", "LSMS", "DHS", "labor force survey", "business register", "population register", "civil registration", "CRVS", "unique identifier", "national ID", "administrative data", "data governance", "statistical law", "open data", "metadata", "SDMX", "indicator baseline", "MRV", "data quality", "statistical capacity", "آمار رسمی", "مرکز آمار", "داده"]
     user_description: "کیفیت آمار رسمی و زیرساخت داده را بررسی می‌کند."
@@ -529,6 +610,7 @@ modules:
 
   - name: tech-ai-governance
     path: ./modules/tech-ai-governance/MODULE.md
+    sha256: "5b9b1e42e298baeb7c611be6ca2ec8b4ad1c702e31e2657a8eb71dc8dfdef7ed"
     references: ./modules/tech-ai-governance/references.md
     triggers: ["AI", "artificial intelligence", "semiconductor", "chip", "compute", "data center", "algorithm", "machine learning", "technology strategy", "R&D", "innovation", "tech transfer", "dual-use", "quantum", "biotech", "AI safety", "AI governance", "GPU", "foundry", "EDA", "export controls on chips", "هوش مصنوعی", "فناوری"]
     user_description: "حکمرانی فناوری و هوش مصنوعی را بررسی می‌کند."
@@ -537,6 +619,7 @@ modules:
 
   - name: telecommunications-digital-infrastructure
     path: ./modules/telecommunications-digital-infrastructure/MODULE.md
+    sha256: "91a10f15a874daa630f3ddef29c50a3483e62e0e966b421a90e20ba2713cd35b"
     references: ./modules/telecommunications-digital-infrastructure/references.md
     triggers: ["telecommunications", "telecom", "spectrum", "5G", "4G", "LTE", "fiber", "broadband", "universal service", "USF", "digital divide", "backbone", "IXP", "submarine cable", "data center", "cloud", "sovereign cloud", "hyperscaler", "MVNO", "incumbent", "interconnection", "roaming", "numbering", "quality of service", "QoS", "affordability", "rural coverage", "digital infrastructure", "connectivity", "telecom regulator", "3GPP", "ITU", "اینترنت", "مخابرات", "فیلترینگ"]
     user_description: "مخابرات، اینترنت و زیرساخت دیجیتال را بررسی می‌کند."
@@ -547,6 +630,7 @@ modules:
 libraries:
   - name: china-watershed-afforestation
     path: ./libraries/china-watershed-afforestation/LIBRARY.md
+    sha256: "28958d0df21f1fc790533b27636a235b1a145d9a0b12fbf0ad8b5efb8a440af3"
     references: ./libraries/china-watershed-afforestation/references/
     triggers: ["afforestation", "reforestation", "desertification", "watershed", "soil conservation", "shelterbelt", "Three-North", "forest carbon", "carbon credit", "CCER", "ecosystem restoration", "آبخیزداری", "جنگل‌کاری", "بیابان‌زدایی", "کربن جنگلی"]
     user_description: "نمونه‌های چین در آبخیزداری و جنگل‌کاری برای مقایسه (فقط فاز ۳)."
