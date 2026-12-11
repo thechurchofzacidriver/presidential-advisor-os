@@ -1,0 +1,8 @@
+# Preset (stability-first). Illustrative weighting, a value choice — not a recommendation. Copy into objective_vector.yaml
+# or pass to utility_test.py --weights. Memo header reports source: PRESET:stability-first.
+w_sovereignty: .15
+w_worker_welfare: .15
+w_geopolitical_alignment: .10
+w_distributive_justice: .10
+w_growth: .15
+w_stability: .35

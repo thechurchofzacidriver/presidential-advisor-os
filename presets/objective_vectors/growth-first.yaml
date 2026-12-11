@@ -1,0 +1,8 @@
+# Preset (growth-first). Illustrative weighting, a value choice — not a recommendation. Copy into objective_vector.yaml
+# or pass to utility_test.py --weights. Memo header reports source: PRESET:growth-first.
+w_sovereignty: .10
+w_worker_welfare: .10
+w_geopolitical_alignment: .10
+w_distributive_justice: .10
+w_growth: .45
+w_stability: .15

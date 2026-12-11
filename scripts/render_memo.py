@@ -134,7 +134,14 @@ def font_b64(name):
     return base64.b64encode(open(p, "rb").read()).decode() if os.path.exists(p) else ""
 
 
+def is_persian(md):
+    """v6: a memo is RTL/Persian-digit only when Persian letters outnumber Latin ones."""
+    fa = len(re.findall(r"[\u0600-\u06FF]", md))
+    return fa >= len(re.findall(r"[A-Za-z]", md))
+
+
 def render(md, fragment=False):
+    fa = is_persian(md)
     title, header, body = md_to_html(md)
     vc = verdict_class(header)
     rows = []
@@ -149,11 +156,14 @@ def render(md, fragment=False):
     art = (f'<article class="memo"><header class="mh"><span class="cls">{inline(cls)}</span>'
            f'<h1>{inline(title)}</h1><dl>{"".join(rows)}</dl></header>{body}'
            f'<footer class="mf">Sovereign Governance OS · render_memo.py · متن منبع: Markdown</footer></article>')
-    art = faify(art)
-    css = CSS.replace("__R__", font_b64("Regular")).replace("__B__", font_b64("Bold")).replace("__K__", font_b64("Black"))
+    if fa:
+        art = faify(art)
+    else:
+        art = art.replace("متن منبع: Markdown", "source: Markdown")
+    css = (CSS if fa else CSS.replace("direction:rtl", "direction:ltr")).replace("__R__", font_b64("Regular")).replace("__B__", font_b64("Bold")).replace("__K__", font_b64("Black"))
     if fragment:
         return f"<style>{css}</style>{art}"
-    return (f'<!DOCTYPE html><html lang="fa" dir="rtl"><head><meta charset="utf-8">'
+    return (f'<!DOCTYPE html><html lang="{'fa' if fa else 'en'}" dir="{'rtl' if fa else 'ltr'}"><head><meta charset="utf-8">'
             f'<meta name="viewport" content="width=device-width, initial-scale=1"><title>{html.escape(title)}</title>'
             f'<style>body{{margin:0;background:#E9E1D6}}{css}</style></head><body>{art}</body></html>')
 

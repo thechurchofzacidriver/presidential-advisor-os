@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+message: "If you use this skill, please cite it as below."
+title: "Sovereign Governance OS (presidential-advisor-os)"
+version: 6.0.0
+date-released: 2026-12-11
+authors:
+  - alias: AcidRiver
+license: MIT
+repository-code: "https://github.com/thechurchofzacidriver/presidential-advisor-os"
+keywords: [agent-skill, policy-analysis, decision-memo, sovereign-risk, llm, persian]
+abstract: "An agent skill that routes national-level policy documents to 56 specialist modules and produces an executive decision memo with script-verified confidence, quality gate and an adversarial utility test."

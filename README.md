@@ -1,119 +1,171 @@
+<p align="center"><img src="docs/assets/banner.png" alt="Sovereign Governance OS — presidential-advisor-os" width="100%"></p>
+
+<p align="center">
+<a href="https://github.com/thechurchofzacidriver/presidential-advisor-os/actions/workflows/ci.yml"><img src="https://github.com/thechurchofzacidriver/presidential-advisor-os/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+<img src="https://img.shields.io/badge/version-6.0.0-1f3a5f" alt="version 6.0.0">
+<img src="https://img.shields.io/badge/modules-56-b08d57" alt="56 modules">
+<img src="https://img.shields.io/badge/python-3.11%2B-3776ab" alt="Python 3.11+">
+<a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green" alt="MIT"></a>
+</p>
+
 # 🏛️ Sovereign Governance OS
-**نسخه:** 5.3.0 (Mode Router: اسکن سریع + تحلیل کامل)
-**معماری:** Master Orchestrator + ۵۶ ماژول مستقل + ۱ کتابخانه benchmark + رجیستری مرکزی (`manifest.yaml`)
-**مخاطب:** عامل‌های LLM پیشرفته (Claude / Kimi / Grok و ...)
+
+**English.** An agent skill that reviews national-level documents (budget bills, development plans, central-bank directives, investment contracts) and returns an **Executive Decision Memo** under explicit uncertainty. A master orchestrator routes the document to 56 specialist modules, enforces a strict YAML output contract, captures dissent, runs a red team and pre-mortem, and stress-tests the verdict against the decision-maker's own weights. Every check that can be computed is computed by a script, not asserted by the model.
+
+**فارسی.** اسکیلی برای عامل‌های هوش مصنوعی که سندهای سطح ملی (لایحهٔ بودجه، برنامهٔ توسعه، بخشنامهٔ بانک مرکزی، قرارداد سرمایه‌گذاری) را بررسی می‌کند و یک **ممو تصمیم برای رئیس‌جمهور** با عدم‌قطعیت صریح تحویل می‌دهد. Master سند را به ۵۶ ماژول تخصصی می‌فرستد، قرارداد خروجی را سخت‌گیرانه اجرا می‌کند، صدای مخالف را ثبت می‌کند، تیم قرمز و پیش‌مرگ‌نگاری اجرا می‌کند و حکم را در برابر وزن‌های خود تصمیم‌گیر می‌آزماید. هر بررسی محاسبه‌پذیر را یک اسکریپت انجام می‌دهد، نه ادعای مدل.
+
+> All example memos in this repo describe the **fictional Republic of Aldoria**. This is an analysis tool, not policy advice.
+> همهٔ مموهای نمونه دربارهٔ کشور خیالی «آلدوریا» هستند. این ابزار تحلیل است، نه توصیهٔ سیاستی.
+
+<p align="center"><img src="docs/assets/demo-memo.png" alt="Rendered example memo (golden-6, fictional)" width="85%"></p>
 
 ---
 
-## در ۳ دقیقه شروع کنید
+## Three modes · سه حالت
 
-1. سند (لایحه، طرح، قرارداد، بخشنامه) را پیوست کنید.
-2. بنویسید: «به‌صورت سریع ریسک بدهی این لایحه را بررسی کن.»
-3. خروجی: یک ممو یک‌صفحه‌ای (`QUICK_SCAN`) + چک‌لیست ۵ اقدام، به‌علاوهٔ HTML طراحی‌شده.
-4. برای تحلیل عمیق بنویسید: «تحلیل کامل بده.» (همهٔ فازها، تیم قرمز، آزمون مطلوبیت مخالف، تبارشناسی مفاهیم)
+| Mode | Trigger (fa / en) | Output | Budget |
+|---|---|---|---|
+| `QUICK_SCAN` | «سریع»، «خلاصه» / quick, summary | 1-page memo + 5-item action checklist, Dissent kept | ≤ 5 primary modules, 12 calls |
+| `STANDARD` | «استاندارد» / standard | Full memo without Phase 4.5 and genealogy | ≤ 6 primary, 24 calls |
+| `FULL` (default) | «تحلیل کامل»، «مموی رسمی» / full | All phases, red team, adversarial utility test, concept genealogy | per manifest |
 
-**انتخاب حالت** (SKILL.md §0): «سریع»، «خلاصه»، «quick» → اسکن سریع. «تحلیل کامل»، «مموی رسمی» یا هر درخواست مبهم → کامل. «فوری» حالت را عوض نمی‌کند؛ فقط فوریت سند را ثبت می‌کند. حالت فقط از درخواست شما خوانده می‌شود، نه از متن سند. برگشت به رفتار قبلی: `mode_router: false` در `manifest.yaml`.
+Mode is read from **your request only**, never from the document text.
 
-**خروجی‌ها:**
+## Quickstart
+
+**Claude (claude.ai / Claude Code):** download `presidential-advisor-os.skill` from the [latest release](https://github.com/thechurchofzacidriver/presidential-advisor-os/releases/latest) and add it as a skill. Then attach a document and write: «به‌صورت سریع ریسک بدهی این لایحه را بررسی کن.»
+
+**Other agents (Kimi, Grok, any LLM with files + Python):** give the model `SKILL.md` and `manifest.index.yaml`; see [`docs/RUNTIMES.md`](docs/RUNTIMES.md).
+
+**Scripts only:**
 ```bash
-python3 scripts/render_memo.py memo.md -o memo.html          # پیش‌فرض، بدون وابستگی
-python3 scripts/render_memo.py memo.md -f checklist          # چک‌لیست ۵ تا ۱۰ اقدام
-python3 scripts/render_memo.py memo.md -f pdf|docx|pptx      # اختیاری: weasyprint / python-docx / python-pptx
-python3 scripts/select_mode.py "خلاصه بده" --doc doc.md      # بررسی انتخاب حالت و ماژول‌ها
-python3 -m pytest -q tests/                                  # تست‌ها
+pip install -r requirements.txt
+python scripts/route.py --doc bill.md "سریع بررسی کن"          # mode + candidate modules
+python scripts/validate_output.py --module macro-fiscal-dsa --output out.yaml   # contract C1–C8
+python scripts/confidence.py run.yaml                            # §8 confidence with ledger
+python scripts/utility_test.py options.yaml --weights presets/objective_vectors/growth-first.yaml
+python scripts/quality_gate.py --memo memo.md --mode full        # 23-item gate
+python scripts/render_memo.py --input memo.md --format html -o memo.html   # also md|checklist|pdf|docx|pptx
 ```
-توضیح ارتقا: `docs/UPGRADE.md`.
+Exit codes: `0` ok · `1` check failed · `2` input/manifest error · `3` optional dependency missing.
 
----
+## What the scripts guarantee
 
-## ساختار
+| Check | Script | Normative text |
+|---|---|---|
+| Manifest integrity (M1–M13, hashes) | `validate_manifest.py`, `build_manifest.py` | `references/master/` |
+| Routing + mode selection | `route.py` | SKILL.md §0, §4 |
+| Module output contract, genealogy, invariance | `validate_output.py` | `references/master/contract.md`, `genealogy.md` |
+| Overall confidence (caps, penalties, ledger) | `confidence.py` | `references/master/confidence.md` |
+| Phase 4.5 adversarial utility test (λ\*, k\*) | `utility_test.py` | `references/master/utility.md` |
+| Quality Gate (23 items; quick 12) | `quality_gate.py` | `references/master/quality_gate.md` |
+
+If scripts cannot run, the memo says `UNVERIFIED_BY_SCRIPT` for each affected item instead of pretending.
+
+## Objective presets · وزن‌های آماده
+
+`presets/objective_vectors/`: `stability-first`, `growth-first`, `justice-first`. These are value choices, shown in the memo header as `PRESET:<name>`. The default `objective_vector.yaml` is a neutral near-uniform placeholder.
+
+## Data packs
+
+`data_packs/wdi-mini/` is an **empty placeholder** for World Bank WDI indicators. No numbers ship with the repo; fill it yourself with `scripts/fetch_wdi.py` (network needed). Until then every lookup returns `DATA_GAP`.
+
+## Modules · ماژول‌ها
+
+<!-- MODULES:BEGIN -->
+| # | ماژول | کاربرد | تگ‌ها |
+|---|---|---|---|
+| 1 | `macro-fiscal-dsa` | پایداری بدهی دولت، کسری بودجه، ضمانت‌ها و بدهی‌های پنهان را می‌سنجد. | 4 |
+| 2 | `monetary-trilemma` | نرخ ارز، تورم، ذخایر ارزی و سیاست بانک مرکزی را بررسی می‌کند. | 4 |
+| 3 | `industrial-diagnostics` | سیاست صنعتی، پیچیدگی اقتصادی و ظرفیت تولید را ارزیابی می‌کند. | 4 |
+| 4 | `nexus-cge-engine` | اثر زنجیره‌ای سیاست بر آب، انرژی، غذا و کل اقتصاد را شبیه‌سازی می‌کند. | 4 |
+| 5 | `geopolitical-risk` | تحریم، رقابت قدرت‌ها و ریسک ژئوپلیتیک یک تصمیم را می‌سنجد. | 5 |
+| 6 | `legal-constitutional-engine` | سازگاری سند با قانون اساسی، قوانین و معاهدات را بررسی می‌کند. | 6 |
+| 7 | `political-economy-engine` | برندگان و بازندگان، رانت و گروه‌های ذی‌نفوذ را شناسایی می‌کند. | 5 |
+| 8 | `strategic-narrative-control` | روایت رسانه‌ای، پذیرش عمومی و ریسک اعتماد را بررسی می‌کند. | 5 |
+| 9 | `demographic-cohesion-engine` | اثر سیاست بر جمعیت، نسل‌ها، مناطق و انسجام اجتماعی را می‌سنجد. | 5 |
+| 10 | `crisis-black-swan-engine` | شوک‌ها، بحران‌های نادر و تاب‌آوری را آزمون می‌کند. | 5 |
+| 11 | `policy-space-auditor` | فضای سیاستی، اهرم‌ها و بستهٔ مذاکره در قراردادهای خارجی را ممیزی می‌کند. | 7 |
+| 12 | `water-resources-management` | مدیریت منابع آب، کم‌آبی و حکمرانی آب را بررسی می‌کند. | 13 |
+| 13 | `justice-rule-of-law` | استقلال قضایی، حاکمیت قانون و دسترسی به عدالت را می‌سنجد. | 15 |
+| 14 | `counterterrorism-organized-crime` | تروریسم، جرم سازمان‌یافته و پول‌شویی را بررسی می‌کند. | 15 |
+| 15 | `humanitarian-response` | پاسخ بشردوستانه، امداد و آوارگی را ارزیابی می‌کند. | 15 |
+| 16 | `tourism` | سیاست گردشگری و درآمد و اثر آن را بررسی می‌کند. | 13 |
+| 17 | `intellectual-property` | مالکیت فکری، ثبت اختراع و انتقال فناوری را بررسی می‌کند. | 16 |
+| 18 | `standards-metrology` | استاندارد، کیفیت و اندازه‌شناسی را بررسی می‌کند. | 15 |
+| 19 | `financial-inclusion-insurance` | دسترسی مالی، بیمه و خرد‌مالی را ارزیابی می‌کند. | 15 |
+| 20 | `social-protection` | یارانهٔ نقدی، رفاه اجتماعی و شبکهٔ حمایتی را بررسی می‌کند. | 15 |
+| 21 | `rural-development` | توسعهٔ روستایی و معیشت روستا را بررسی می‌کند. | 14 |
+| 22 | `media-policy` | سیاست رسانه، آزادی بیان و تنظیم‌گری رسانه را بررسی می‌کند. | 15 |
+| 23 | `cultural-heritage` | میراث فرهنگی و حفاظت از آن را بررسی می‌کند. | 15 |
+| 24 | `arctic-antarctic-policy` | سیاست مناطق قطبی را بررسی می‌کند. | 16 |
+| 25 | `sports-policy` | سیاست ورزش و رویدادهای ورزشی را بررسی می‌کند. | 16 |
+| 26 | `religious-affairs-religious-cohesion` | امور دینی و همزیستی ادیان و مذاهب را بررسی می‌کند. | 16 |
+| 27 | `drug-policy` | سیاست مواد مخدر و کاهش آسیب را بررسی می‌کند. | 16 |
+| 28 | `prisons-corrections` | زندان، مجازات جایگزین و بازپروری را بررسی می‌کند. | 16 |
+| 29 | `elections-democratic-governance` | انتخابات و حکمرانی مشارکتی را بررسی می‌کند. | 15 |
+| 30 | `arms-control` | کنترل تسلیحات و منع اشاعه را بررسی می‌کند. | 11 |
+| 31 | `climate-policy` | سیاست اقلیمی، انتشار کربن و سازگاری را بررسی می‌کند. | 7 |
+| 32 | `competition-antitrust` | انحصار و رقابت در بازار را بررسی می‌کند. | 11 |
+| 33 | `critical-minerals-mining` | معدن و مواد معدنی حیاتی را بررسی می‌کند. | 10 |
+| 34 | `customs-trade-facilitation` | گمرک، تعرفه و تسهیل تجارت را بررسی می‌کند. | 13 |
+| 35 | `cyber-digital-sovereignty` | امنیت سایبری و حاکمیت دیجیتال را بررسی می‌کند. | 7 |
+| 36 | `debt-restructuring` | بازسازی و تجدید ساختار بدهی را بررسی می‌کند. | 13 |
+| 37 | `defense-strategy` | راهبرد دفاعی و بودجهٔ دفاع را بررسی می‌کند. | 7 |
+| 38 | `education-human-capital` | آموزش، دانشگاه و سرمایهٔ انسانی را بررسی می‌کند. | 7 |
+| 39 | `energy-security-transition` | امنیت انرژی، برق، گاز و گذار انرژی را بررسی می‌کند. | 7 |
+| 40 | `financial-regulation` | نظارت بانکی و ثبات مالی را بررسی می‌کند. | 6 |
+| 41 | `food-agriculture-security` | امنیت غذایی و کشاورزی را بررسی می‌کند. | 7 |
+| 42 | `health-security` | نظام سلامت و آمادگی در برابر همه‌گیری را بررسی می‌کند. | 7 |
+| 43 | `housing-urbanization` | مسکن و شهرنشینی را بررسی می‌کند. | 8 |
+| 44 | `labor-employment` | بازار کار، اشتغال و دستمزد را بررسی می‌کند. | 8 |
+| 45 | `maritime-ocean-policy` | سیاست دریایی، بنادر و کشتیرانی را بررسی می‌کند. | 11 |
+| 46 | `migration-diaspora` | مهاجرت، فرار مغزها و دیاسپورا را بررسی می‌کند. | 9 |
+| 47 | `nuclear-policy` | سیاست هسته‌ای را بررسی می‌کند. | 11 |
+| 48 | `offensive-sanctions-design` | طراحی ابزارهای فشار و تحریم متقابل را بررسی می‌کند. | 13 |
+| 49 | `procurement-integrity` | سلامت مناقصه و خرید دولتی را بررسی می‌کند. | 13 |
+| 50 | `public-administration-reform` | اصلاح ساختار اداری دولت را بررسی می‌کند. | 9 |
+| 51 | `public-diplomacy` | دیپلماسی عمومی و تصویر کشور را بررسی می‌کند. | 10 |
+| 52 | `sovereign-wealth-fund` | صندوق ثروت ملی و مدیریت آن را بررسی می‌کند. | 9 |
+| 53 | `space-policy` | سیاست فضایی و ماهواره را بررسی می‌کند. | 10 |
+| 54 | `statistics-data-infrastructure` | کیفیت آمار رسمی و زیرساخت داده را بررسی می‌کند. | 8 |
+| 55 | `tech-ai-governance` | حکمرانی فناوری و هوش مصنوعی را بررسی می‌کند. | 8 |
+| 56 | `telecommunications-digital-infrastructure` | مخابرات، اینترنت و زیرساخت دیجیتال را بررسی می‌کند. | 13 |
+| — | `china-watershed-afforestation` (کتابخانه) | نمونه‌های چین در آبخیزداری و جنگل‌کاری برای مقایسه (فقط فاز ۳). | — |
+<!-- MODULES:END -->
+
+## Repository layout
 
 ```text
-Sovereign-Governance-OS/
-├── SKILL.md                 ← Master Orchestrator (presidential-advisor-os)
-├── scripts/render_memo.py   ← تبدیل ممو به HTML / checklist / pdf / docx / pptx
-├── scripts/select_mode.py   ← پیاده‌سازی مرجع انتخاب حالت (quick/full)
-├── docs/UPGRADE.md          ← شرح ارتقای 5.3
-├── assets/fonts/            ← وزیرمتن (OFL) برای خروجی
-├── plain_language.yaml      ← واژه‌های خواننده‌پسند: اطمینان، حکم، واژه‌نامه (§10.2)
-├── objective_vector.yaml    ← بردار مطلوبیت هدف (وزن‌های تصمیم‌گیر؛ در Phase 0 خوانده می‌شود)
-├── manifest.yaml            ← رجیستری مرکزی: ماژول‌ها، triggerها، تگ‌های مالکیت‌دار، digest
-├── README.md                ← همین فایل
-├── modules/
-│   └── <module-name>/
-│       ├── MODULE.md         ← رویه اجرا + واژگان کنترل‌شده + قرارداد YAML
-│       └── references.md    ← تئوری عمیق، فرمول‌ها، چارچوب‌ها (فقط در صورت نیاز خوانده می‌شود)
-├── libraries/
-│   └── <library-name>/      ← کتابخانه benchmark برای فاز ۳ (بدون تگ)
-└── tests/
-    ├── golden/              ← تست‌های طلایی OS
-    └── policy-space-auditor-drafts/   ← پیش‌نویس‌های بازبینی‌نشده (مرجع نیستند)
+SKILL.md                  Master orchestrator (≤ 28 KB)
+manifest.yaml             registry: modules, triggers, owned tags, settings, sha256
+manifest.index.yaml       derived compact index (≤ 8 KB), read first
+modules/<name>/           MODULE.md + references.md
+libraries/                Phase-3 benchmark library (no tags)
+references/master/        normative texts for contract, confidence, utility, gate…
+scripts/                  route, validators, confidence, utility test, gate, renderer
+presets/ data_packs/      objective-vector presets, data-pack placeholder
+tests/unit/               pytest suite      tests/golden/  golden cases 0–6
+docs/                     RUNTIMES.md, upgrade notes
 ```
 
-۱۱ ماژول (۱۰ ماژول اصلی + `policy-space-auditor`): `macro-fiscal-dsa`، `monetary-trilemma`، `industrial-diagnostics`، `nexus-cge-engine`، `geopolitical-risk`، `legal-constitutional-engine`، `political-economy-engine`، `strategic-narrative-control`، `demographic-cohesion-engine`، `crisis-black-swan-engine`.
+## Tests
 
----
+```bash
+pip install -r requirements-dev.txt
+python -m pytest -q tests/unit
+```
+Golden cases: `golden-1` semiconductor guarantee, `golden-2` contract + benchmark, `golden-3` quick budget scan (Persian), `golden-4` DEFER on irreversible + bad data, `golden-5` concept genealogy, `golden-6` FRAGILE verdict. See [`tests/README.md`](tests/README.md).
 
-## تازه‌های نسخه ۵.۲ — لایهٔ زبان ساده
+## Adding a module
 
-| موضوع | قبل | حالا |
-|---|---|---|
-| خوانندهٔ عام | یادداشت فقط برای متخصص | بخش ۰ «به زبان ساده» (۶ خط، بدون کد و فرمول) پیش از جمع‌بندی |
-| واژه‌های فنی | کد برچسب و فرمول بدون توضیح | برچسب فارسی + کد داخل پرانتز؛ هر اصطلاح در بخش ۱۰ «واژه‌نامه» |
-| اطمینان | فقط عدد و HIGH/MEDIUM/LOW | به کلمه («کم‌اطمینان») + مهم‌ترین دلیل بالاتر نبودن |
-| بخش‌ها | مستقیم جدول | هر بخش ۲ تا ۹ با یک سطر «به زبان ساده:» شروع می‌شود |
-| کنترل کیفیت | ۲۰ مورد | ۲۲ مورد؛ QG22 (بحرانی) می‌پاید که ساده‌نویسی ادعا یا قطعیت تازه نسازد |
-| خروجی | بخش ۱ قرمز | بخش ۰ کارت درشت عاجی با قاب طلایی؛ واژه‌نامه خاکستری آرام |
+Create `modules/<name>/MODULE.md` (template: `references/master/module_template.md`), add a manifest entry, then:
+```bash
+python scripts/build_manifest.py --write-hashes --write-index --readme
+python scripts/validate_manifest.py --strict
+```
+No edit to the Master is needed. Tags must be unique across modules.
 
-نمونهٔ کامل: `tests/golden/memo-china-edu-justice.md`
+## Citation & license
 
-## چه چیزی نسبت به نسخه ۲ عوض شد
-
-| موضوع | قبل | حالا |
-|---|---|---|
-| مسیریابی | جدول ثابت داخل Master | Master در هر اجرا `manifest.yaml` را می‌خواند؛ افزودن ماژول = یک پوشه + یک ورودی manifest (اصل Open/Closed) |
-| مالکیت تگ | تگ‌ها پراکنده | هر تگ دقیقاً یک مالک دارد؛ ۴ تگ فرا‌بخشی فقط توسط Master استخراج می‌شود |
-| اجرای قرارداد | فقط توصیه | خروجی بدون `confidence`/`evidence` یا با تگ غیرمجاز **رد می‌شود و ماژول مجبور به retry است** (حداکثر ۲ بار) |
-| زنجیره ماژول‌ها | دستی | اگر ماژول A از طریق `linkages` به B اشاره کند، B خودکار فراخوانی می‌شود؛ حداکثر ۲ hop و جلوگیری از حلقه |
-| فازهای ۰، ۳، ۴، ۶ | چند بولت | ساختار الزامی: Triage Record، معیارهای Benchmarking، جدول Red Team و Pre-Mortem، چک‌لیست ۱۵‌گانه Quality Gate |
-| اطمینان کلی | برچسب دلخواه | فرمول ریاضی: میانگین وزنی ماژول‌ها × جریمه تناقض، شکاف داده، ماژول ناموفق، لینک حل‌نشده، فرض شکننده |
-| تئوری | داخل SKILL.md | منتقل شد به `references.md` تا SKILL.md فقط رویه اجرا باشد |
-| ماژول‌های داخلی | قابل trigger خودکار | `description` همه با `INTERNAL MODULE — do not auto-trigger; invoke only via @presidential-advisor-os.` شروع می‌شود |
-| سلب مسئولیت | ضمنی | `system_flag` اجباری در خروجی `legal-constitutional-engine` و `geopolitical-risk` و بازنشر کلمه‌به‌کلمه در Section 9 ممو |
-
----
-
-## نسخه ۳٫۱: دو اسکیل الحاقی
-
-| اسکیل | نقش در سیستم | جایگاه |
-|---|---|---|
-| `policy-space-auditor` | **ماژول یازدهم**، حسابرسی در سطح متن قرارداد (JV، FDI، توافق تجاری، بسته مشوق). شش تگ دارد: `BLIND_FORCE_MAJEURE`، `SCREWDRIVER_TRAP`، `PAYMENT_CHANNEL_POISON`، `LIBERALIZATION_WITHOUT_SHIELD`، `BLIND_PROTECTION`، `UNCAPPED_REPATRIATION`. خروجی اختیاری `negotiation_package` (بسته دسترسی در ازای تعهد) را Master در بخش‌های ۶ تا ۸ ممو ادغام می‌کند. | `modules/policy-space-auditor/` (مراجع فارسی اصلی بدون تغییر در `references/`) |
-| `china-watershed-afforestation` | **کتابخانه benchmark** برای فاز ۳، نه ماژول تحلیلی: تگ ندارد و `module_output` برنمی‌گرداند. موردها با پیش‌نیاز نهادی و «سایه‌ی موفقیت» وارد جدول معیارهای فاز ۳ می‌شوند. | `libraries/china-watershed-afforestation/` و بخش `libraries` در manifest |
-
-**یکپارچه‌سازی نظم شواهد:** برچسب‌های E1 تا E4 اسکیل حسابرس با قرارداد YAML نگاشت شدند: E1 = شاهد `document/computed`، E2 = شاهد دارای `as_of`، E3 = `assumptions`، E4 = `data_gaps`. داده‌ی عکس لحظه‌ای (وضعیت گلوگاه، تحریم، پرونده WTO) هرگز به‌تنهایی پشتوانه‌ی تگ نیست؛ فقط تقویت‌کننده است. وضعیت برچسب‌های کتابخانه‌ی چین (`تأییدشده / گزارش‌شده / نیاز به تأیید`) تعیین می‌کند چگونه نقل شوند. خط «Evidence mix» به بخش ۹ ممو اضافه شد (اطلاعاتی؛ امتیاز اطمینان را تغییر نمی‌دهد).
-
-## نحوه استفاده
-
-1. `SKILL.md` اصلی (Master) و `manifest.yaml` را در دسترس مدل بگذارید.
-2. سند ملی یا طرح وزارتخانه را بدهید. Master به ترتیب این کارها را انجام می‌دهد: خواندن manifest ← Triage (فاز ۰) ← Router ← فازهای ۱ تا ۵ ← محاسبه اطمینان ← Quality Gate ← **Presidential Decision Memo**.
-3. هر ماژول فقط وقتی فعال می‌شود که Master (یا زنجیره linkage) آن را فراخوانی کند. `references.md` فقط وقتی خوانده می‌شود که ماژول به تئوری عمیق نیاز دارد.
-4. اگر ماژولی در دسترس نباشد، Master آن را `SIMULATED` اجرا می‌کند (سقف اطمینان ۰٫۷۰) و در Limitations اعلام می‌کند.
-
-## افزودن ماژول جدید
-
-1. پوشه `modules/<name>/` با `MODULE.md` و `references.md` بسازید (الگوی بخش ۱۱ در SKILL.md اصلی).
-2. `description` را با عبارت ضدتریگر شروع کنید.
-3. یک ورودی به `manifest.yaml` اضافه کنید: `name`، `path`، `references`، `triggers`، `owned_tags`، `digest`، و در صورت نیاز `required_fields`.
-4. تگ‌های جدید نباید در هیچ ماژول دیگر یا در `master_owned_tags` تکرار شوند؛ در غیر این صورت Master با `MANIFEST_INVALID` متوقف می‌شود. نیازی به ویرایش Master نیست.
-
-## اصول طراحی
-
-- **قرارداد سخت‌گیرانه YAML** با فیلد `supports` برای نگاشت هر تگ به شاهدش.
-- **واژگان کنترل‌شده**؛ ساخت تگ جدید توسط عامل ممنوع است.
-- **ممنوعیت‌ها:** اختراع عدد، لحن بوروکراتیک، قطعیت بدون شاهد، سرکوب dissent، ویرایش خروجی ماژول توسط Master.
-- **عدم‌قطعیت صریح:** کمبود داده ← `INSUFFICIENT_EVIDENCE` (ماژول `status` را گزارش می‌کند و Master تگ را استخراج می‌کند).
-- ثابت‌های فرمول اطمینان پیش‌فرض‌های تنظیمی (heuristic) هستند، نه برآورد تجربی؛ فقط در Master تغییر می‌کنند.
-
-## تست طلایی
-
-در `tests/golden/` دو تست هست. تست اول (`golden-1-semiconductor-guarantee-peg.md`) یک سناریوی خیالی کامل است (تست دوم قرارداد + کتابخانه را می‌آزماید؛ پوشه‌ی `tests/policy-space-auditor-drafts/` فقط پیش‌نویس بازبینی‌نشده است، `tests/README.md` را ببین): یارانه نیمه‌هادی با ضمانت دولتی خارج از بودجه در رژیم ارز ثابت. مسیریابی، تگ‌های فعال و غیرفعال، یک رد/retry قرارداد، محاسبه اطمینان و ممو نهایی را نشان می‌دهد و می‌تواند به عنوان تست رگرسیون استفاده شود.
+Cite via [`CITATION.cff`](CITATION.cff). MIT © 2026 AcidRiver. Vazirmatn font under OFL. History: [`CHANGELOG.md`](CHANGELOG.md).
