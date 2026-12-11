@@ -1,0 +1,7 @@
+mode: full
+triage_record:
+  data_integrity: {score: 2, issues: ["price in §1 and Annex B disagree", "valuation annex missing"]}
+  reversibility: IRREVERSIBLE
+  urgency: IMMEDIATE
+  triage_decision: DEFER
+modules: []

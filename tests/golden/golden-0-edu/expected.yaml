@@ -1,0 +1,8 @@
+case: golden-0-edu
+note: Real decision memo on the user's book (v5.2 layout). Not published to Pages.
+mode: full
+verdict_in: [Surgically Amend]
+confidence: {value: 0.31, band: LOW}
+quality_gate: DRAFT_INCOMPLETE
+quality_gate_must_fail: [QG11, QG12]   # the memo itself declares both incomplete
+special_checks: [renders_checklist]

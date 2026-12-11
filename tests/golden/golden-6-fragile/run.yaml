@@ -1,0 +1,11 @@
+mode: full
+triage_record: {data_integrity: {score: 3}, reversibility: COSTLY_TO_REVERSE, triage_decision: PROCEED_WITH_CAVEATS}
+modules:
+  - {name: macro-fiscal-dsa, role: primary, status: COMPLETE, confidence: 0.80, priors: 2}
+  - {name: industrial-diagnostics, role: primary, status: COMPLETE, confidence: 0.70, priors: 2}
+  - {name: political-economy-engine, role: primary, status: PARTIAL, confidence: 0.66, priors: 3}
+contradictions: {unresolved: 0, resolved: 1}
+data_gaps: ["cost of the tax holiday", "lithium price scenarios", "regional employment split", "tranche milestone definitions"]
+unresolved_linkages: 0
+fragile_clusters: 1
+hard_caps: [{reason: phase45_fragile}]

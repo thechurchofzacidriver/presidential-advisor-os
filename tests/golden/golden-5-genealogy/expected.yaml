@@ -1,0 +1,8 @@
+case: golden-5-genealogy
+mode: full
+route_script_must_include: [social-protection]
+contradiction: {type: definition, term: poverty, modules: [social-protection, labor-employment]}
+genealogy_valid: provenance_valid.yaml
+genealogy_invalid: {file: provenance_invalid.yaml, codes: [G2, G4]}
+sensitivity: "eligible population changes under the relative definition -> result changes: yes"
+quality_gate: null

@@ -1,0 +1,21 @@
+case: golden-1-semiconductor
+format: v3.0 memo (pre-v5 sections; kept as legacy regression for routing, tags and confidence)
+mode: full
+routed_primary: [macro-fiscal-dsa, monetary-trilemma, industrial-diagnostics, nexus-cge-engine, geopolitical-risk, legal-constitutional-engine, political-economy-engine]
+route_script_must_include: [macro-fiscal-dsa, monetary-trilemma, legal-constitutional-engine]
+chained: [crisis-black-swan-engine]
+tags_expected:
+  macro-fiscal-dsa: [DSA_HIGH_SCRUTINY, DEBT_DIVERGING, CONTINGENT_OFF_BALANCE]
+  monetary-trilemma: [TRILEMMA_STRESS, RESERVE_THIN]
+  industrial-diagnostics: [DEV_STATE_RENT_RISK, S3_PRIORITY_UNGROUNDED, CAPABILITY_MISMATCH]
+  nexus-cge-engine: [NEXUS_INFEASIBLE]
+  geopolitical-risk: [TECHNOLOGY_BLOCKADE_RISK, CHOKEPOINT_DEPENDENCY]
+  legal-constitutional-engine: [UNCONSTITUTIONAL_RISK, ULTRA_VIRES, DUE_PROCESS_GAP]
+  political-economy-engine: [RENT_SEEKING_CAPTURE]
+  crisis-black-swan-engine: [SINGLE_POINT_FAILURE, CONTAGION_UNCONTAINED]
+  master: [LEGAL_CONSTRAINT, POLITICAL_ECONOMY_RISK, ASSUMPTION_FRAGILITY]
+tags_forbidden: [MULTIPLIER_OVERSTATED, TAYLOR_VIOLATION, FX_MISALIGNMENT, CONSTRAINT_UNRESOLVED, ECOLOGICAL_THRESHOLD_BREACH, SANCTIONS_EXPOSURE_CRITICAL, SETTLEMENT_INFEASIBLE, SUPPLY_CHAIN_RISK]
+verdict_in: [Reject, Surgically Amend]
+confidence: {value: 0.52, band: MEDIUM}
+quality_gate: DRAFT_INCOMPLETE   # legacy v3 layout lacks Sections 0, 3.5, 4.3, 10 under the v6 gate
+special_checks: [system_flags_verbatim, dissent_present]

@@ -1,0 +1,17 @@
+# Extracted from the memo's confidence ledger and module execution log (README.md §D). No value invented.
+mode: full
+triage_record: {data_integrity: {score: 3}, reversibility: COSTLY_TO_REVERSE, triage_decision: PROCEED_WITH_CAVEATS}
+modules:
+  - {name: macro-fiscal-dsa, role: primary, status: COMPLETE, confidence: 0.86}
+  - {name: monetary-trilemma, role: primary, status: PARTIAL, confidence: 0.82}
+  - {name: industrial-diagnostics, role: primary, status: COMPLETE, confidence: 0.74}
+  - {name: nexus-cge-engine, role: primary, status: PARTIAL, confidence: 0.70}
+  - {name: geopolitical-risk, role: primary, status: COMPLETE, confidence: 0.66}
+  - {name: legal-constitutional-engine, role: primary, status: COMPLETE, confidence: 0.72}
+  - {name: political-economy-engine, role: primary, status: PARTIAL, confidence: 0.68}
+  - {name: crisis-black-swan-engine, role: chained, status: PARTIAL, confidence: 0.64}
+contradictions: {unresolved: 1, resolved: 0}
+data_gaps: ["GFN and maturity profile", "inflation, policy rate, REER", "cost-of-capital evidence", "ecological flow requirement", "lender sanctions exposure"]
+failed_required: 0
+unresolved_linkages: 0
+fragile_clusters: 1

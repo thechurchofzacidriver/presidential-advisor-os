@@ -1,0 +1,13 @@
+case: golden-6-fragile
+mode: full
+route_script_must_include: [macro-fiscal-dsa, industrial-diagnostics]
+tags_expected:
+  macro-fiscal-dsa: [CONTINGENT_OFF_BALANCE]
+  industrial-diagnostics: [CAPABILITY_MISMATCH]
+  political-economy-engine: [RENT_SEEKING_CAPTURE]
+  master: [POLITICAL_ECONOMY_RISK, ASSUMPTION_FRAGILITY]
+verdict_in: [Surgically Amend]
+confidence: {value: 0.57, band: MEDIUM}
+utility: {label: FRAGILE, lambda_star: 0.13636, k_star: sovereignty}
+quality_gate: PASSED
+special_checks: [fragile_in_bottom_line]

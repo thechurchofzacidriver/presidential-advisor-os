@@ -1,0 +1,8 @@
+# Preset (justice-first). Illustrative weighting, a value choice — not a recommendation. Copy into objective_vector.yaml
+# or pass to utility_test.py --weights. Memo header reports source: PRESET:justice-first.
+w_sovereignty: .10
+w_worker_welfare: .25
+w_geopolitical_alignment: .05
+w_distributive_justice: .35
+w_growth: .10
+w_stability: .15

@@ -1,0 +1,27 @@
+name: Pages (fictional example memos only)
+on:
+  push: {branches: [main]}
+  workflow_dispatch:
+permissions: {contents: read, pages: write, id-token: write}
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - run: pip install -r requirements.txt
+      - run: |
+          mkdir -p _site
+          for c in golden-1-semiconductor golden-3-budget-quick golden-6-fragile; do
+            python scripts/render_memo.py --input tests/golden/$c/memo.md --format html -o _site/$c.html
+          done
+          python scripts/render_examples_index.py _site > _site/index.html
+      - uses: actions/upload-pages-artifact@v3
+        with: {path: _site}
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: {name: github-pages}
+    steps:
+      - uses: actions/deploy-pages@v4

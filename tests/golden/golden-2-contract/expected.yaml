@@ -1,0 +1,14 @@
+case: golden-2-contract
+note: Scenario specification (no memo). Checks routing, tags and Phase 3 library gating.
+mode: full
+routed_primary: [policy-space-auditor, nexus-cge-engine, macro-fiscal-dsa]
+route_script_must_include: [policy-space-auditor]
+libraries_matched: [china-watershed-afforestation]
+chained: [geopolitical-risk, monetary-trilemma, political-economy-engine]
+tags_expected:
+  policy-space-auditor: [BLIND_FORCE_MAJEURE, SCREWDRIVER_TRAP, PAYMENT_CHANNEL_POISON, BLIND_PROTECTION, UNCAPPED_REPATRIATION]
+  geopolitical-risk: [SANCTIONS_EXPOSURE_CRITICAL, SETTLEMENT_INFEASIBLE]
+  political-economy-engine: [RENT_SEEKING_CAPTURE]
+  master: [POLITICAL_ECONOMY_RISK, ASSUMPTION_FRAGILITY]
+tags_forbidden: [LIBERALIZATION_WITHOUT_SHIELD, NEXUS_INFEASIBLE, UNCONSTITUTIONAL_RISK]
+quality_gate: null

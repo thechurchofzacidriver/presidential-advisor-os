@@ -1,0 +1,19 @@
+name: CI
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - run: pip install -r requirements-dev.txt
+      - run: python scripts/validate_manifest.py --strict
+      - run: python scripts/build_manifest.py --check
+      - run: python -m pytest -q tests/unit
+      - run: |
+          python scripts/quality_gate.py --memo tests/golden/golden-3-budget-quick/memo.md --mode quick \
+            --run tests/golden/golden-3-budget-quick/run.yaml --manual tests/golden/golden-3-budget-quick/manual_checks.yaml
+          python scripts/quality_gate.py --memo tests/golden/golden-6-fragile/memo.md --mode full \
+            --run tests/golden/golden-6-fragile/run.yaml --manual tests/golden/golden-6-fragile/manual_checks.yaml
+      - run: python scripts/render_memo.py --input tests/golden/golden-6-fragile/memo.md --format html -o /tmp/smoke.html

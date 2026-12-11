@@ -134,7 +134,14 @@ def font_b64(name):
     return base64.b64encode(open(p, "rb").read()).decode() if os.path.exists(p) else ""
 
 
+def is_persian(md):
+    """v6: a memo is RTL/Persian-digit only when Persian letters outnumber Latin ones."""
+    fa = len(re.findall(r"[\u0600-\u06FF]", md))
+    return fa >= len(re.findall(r"[A-Za-z]", md))
+
+
 def render(md, fragment=False):
+    fa = is_persian(md)
     title, header, body = md_to_html(md)
     vc = verdict_class(header)
     rows = []
@@ -149,20 +156,147 @@ def render(md, fragment=False):
     art = (f'<article class="memo"><header class="mh"><span class="cls">{inline(cls)}</span>'
            f'<h1>{inline(title)}</h1><dl>{"".join(rows)}</dl></header>{body}'
            f'<footer class="mf">Sovereign Governance OS · render_memo.py · متن منبع: Markdown</footer></article>')
-    art = faify(art)
-    css = CSS.replace("__R__", font_b64("Regular")).replace("__B__", font_b64("Bold")).replace("__K__", font_b64("Black"))
+    if fa:
+        art = faify(art)
+    else:
+        art = art.replace("متن منبع: Markdown", "source: Markdown")
+    css = (CSS if fa else CSS.replace("direction:rtl", "direction:ltr")).replace("__R__", font_b64("Regular")).replace("__B__", font_b64("Bold")).replace("__K__", font_b64("Black"))
     if fragment:
         return f"<style>{css}</style>{art}"
-    return (f'<!DOCTYPE html><html lang="fa" dir="rtl"><head><meta charset="utf-8">'
+    return (f'<!DOCTYPE html><html lang="{'fa' if fa else 'en'}" dir="{'rtl' if fa else 'ltr'}"><head><meta charset="utf-8">'
             f'<meta name="viewport" content="width=device-width, initial-scale=1"><title>{html.escape(title)}</title>'
             f'<style>body{{margin:0;background:#E9E1D6}}{css}</style></head><body>{art}</body></html>')
 
 
+FORMATS = ("html", "md", "checklist", "pdf", "docx", "pptx")
+OPTIONAL_DEPS = {"pdf": ("weasyprint", "weasyprint"), "docx": ("docx", "python-docx"), "pptx": ("pptx", "python-pptx")}
+
+
+class MissingDependency(Exception):
+    pass
+
+
+def _need(fmt):
+    mod, pkg = OPTIONAL_DEPS[fmt]
+    try:
+        return __import__(mod)
+    except Exception:
+        raise MissingDependency(f"وابستگی نصب نیست: فرمت «{fmt}» به بستهٔ `{pkg}` نیاز دارد "
+                                f"(pip install {pkg}). فرمت‌های بدون وابستگی: html, md, checklist.")
+
+
+def _sections(md):
+    """[(heading, [lines])] for every '## ' section."""
+    out, cur = [], None
+    for ln in md.splitlines():
+        if ln.startswith("## "):
+            cur = (ln[3:].strip(), []); out.append(cur)
+        elif cur:
+            cur[1].append(ln)
+    return out
+
+
+def _num(h):
+    m = re.match(r"\s*([0-9۰-۹]+(?:\.[0-9۰-۹]+)?)", h)
+    return m.group(1).translate(str.maketrans("۰۱۲۳۴۵۶۷۸۹", "0123456789")) if m else None
+
+
+def _rows(lines):
+    rows = [[c.strip() for c in l.strip().strip("|").split("|")] for l in lines if l.strip().startswith("|")]
+    return [r for r in rows[1:] if not all(set(c) <= set("-: ") for c in r)]
+
+
+def to_checklist(md):
+    """5-10 actionable items: explicit checklist section first, then Section 7 directives, then info requests."""
+    title = next((l[2:].strip() for l in md.splitlines() if l.startswith("# ")), "Memo")
+    items = []
+    secs = _sections(md)
+    for h, ls in secs:
+        if re.search(r"checklist|چک‌?لیست", h, re.I):
+            items += [re.sub(r"^\s*(?:[-*]|\d+[.)])\s*(?:\[.\]\s*)?", "", l).strip() for l in ls
+                      if re.match(r"^\s*(?:[-*]|\d+[.)])\s", l)]
+    for h, ls in secs:
+        if _num(h) == "7":
+            for r in _rows(ls):
+                if len(r) >= 4 and r[1]:
+                    items.append(f"{r[1]} — مسئول: {r[2]} · مهلت: {r[3]}")
+    for h, ls in secs:
+        if _num(h) == "9":
+            for l in ls:
+                if re.search(r"Requests to Ministries|درخواست", l):
+                    items += [x.strip() for x in re.split(r"[;؛]", l.split(":", 1)[-1].replace("**", "")) if x.strip()]
+    seen, uniq = set(), []
+    for it in items:
+        it = re.sub(r"\{\{[^}]*\}\}", "⚠ تعیین نشده", it.replace("**", "")).strip()
+        if it and it not in seen:
+            seen.add(it); uniq.append(it)
+    if len(uniq) < 5:
+        raise ValueError(f"چک‌لیست ساخته نشد: فقط {len(uniq)} اقدام در ممو پیدا شد (حداقل ۵). "
+                         "بخش ۷ (Directives) یا بخش CHECKLIST را کامل کنید.")
+    uniq = uniq[:10]
+    return f"# چک‌لیست اقدام — {title.lstrip('# 🚨').strip()}\n\n" + "\n".join(f"- [ ] {x}" for x in uniq) + "\n"
+
+
+def to_docx(md, out):
+    docx = _need("docx")
+    d = docx.Document()
+    for ln in md.splitlines():
+        t = ln.strip()
+        if not t or set(t) <= set("|-: "):
+            continue
+        if t.startswith("#"):
+            d.add_heading(t.lstrip("#").strip().replace("**", ""), min(t.count("#", 0, 4), 3))
+        else:
+            d.add_paragraph(t.replace("**", "").strip("|").replace("|", " · "))
+    d.save(out)
+
+
+def to_pptx(md, out):
+    pptx = _need("pptx")
+    prs = pptx.Presentation()
+    title = next((l[2:].strip() for l in md.splitlines() if l.startswith("# ")), "Memo")
+    s = prs.slides.add_slide(prs.slide_layouts[0]); s.shapes.title.text = title
+    for h, ls in _sections(md):
+        s = prs.slides.add_slide(prs.slide_layouts[1]); s.shapes.title.text = h
+        body = [l.strip().replace("**", "") for l in ls if l.strip() and not set(l.strip()) <= set("|-: ")][:8]
+        s.placeholders[1].text = "\n".join(b.strip("|").replace("|", " · ")[:160] for b in body)
+    prs.save(out)
+
+
+def convert(md, fmt, out, fragment=False):
+    if fmt == "html":
+        open(out, "w", encoding="utf-8").write(render(md, fragment))
+    elif fmt == "md":
+        open(out, "w", encoding="utf-8").write(md)
+    elif fmt == "checklist":
+        open(out, "w", encoding="utf-8").write(to_checklist(md))
+    elif fmt == "pdf":
+        _need("pdf").HTML(string=render(md)).write_pdf(out)
+    elif fmt == "docx":
+        to_docx(md, out)
+    elif fmt == "pptx":
+        to_pptx(md, out)
+
+
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser()
-    ap.add_argument("memo"); ap.add_argument("-o", "--out"); ap.add_argument("--fragment", action="store_true")
+    ap = argparse.ArgumentParser(description="Render a Presidential Decision Memo (Markdown source of truth).")
+    ap.add_argument("memo", nargs="?", help="memo.md (legacy positional form)")
+    ap.add_argument("--input", "-i", help="memo.md (same as the positional argument)")
+    ap.add_argument("-o", "--out")
+    ap.add_argument("--format", "-f", choices=FORMATS, default="html",
+                    help="html (default, no deps) | md (copy) | checklist (5-10 action items, no deps) | "
+                         "pdf (needs weasyprint) | docx (needs python-docx) | pptx (needs python-pptx)")
+    ap.add_argument("--fragment", action="store_true", help="html only: emit <style>+<article> without <html>")
     a = ap.parse_args()
-    res = render(open(a.memo, encoding="utf-8").read(), a.fragment)
-    out = a.out or os.path.splitext(a.memo)[0] + ".html"
-    open(out, "w", encoding="utf-8").write(res)
+    src = a.input or a.memo
+    if not src:
+        ap.error("an input memo is required (positional or --input)")
+    ext = {"checklist": ".checklist.md", "md": ".copy.md"}.get(a.format, "." + a.format)
+    out = a.out or os.path.splitext(src)[0] + ext
+    try:
+        convert(open(src, encoding="utf-8").read(), a.format, out, a.fragment)
+    except MissingDependency as e:
+        print(f"error: {e}", file=sys.stderr); sys.exit(3)
+    except (ValueError, OSError) as e:
+        print(f"error: {e}", file=sys.stderr); sys.exit(2)
     print(out)

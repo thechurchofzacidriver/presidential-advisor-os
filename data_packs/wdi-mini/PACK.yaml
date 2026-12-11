@@ -1,0 +1,9 @@
+# Placeholder. No data is shipped: numbers are never invented.
+# Fill with `python scripts/fetch_wdi.py --countries IRN,TUR --out data_packs/wdi-mini/data.yaml` (needs network).
+name: wdi-mini
+source: "World Bank, World Development Indicators (api.worldbank.org/v2)"
+license: CC-BY-4.0
+indicators: [NY.GDP.MKTP.KD.ZG, FP.CPI.TOTL.ZG, GC.DOD.TOTL.GD.ZS, NE.EXP.GNFS.ZS, SL.UEM.TOTL.ZS]
+status: EMPTY
+retrieved: null
+data_file: data.yaml

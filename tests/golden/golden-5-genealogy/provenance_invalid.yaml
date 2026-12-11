@@ -1,0 +1,6 @@
+concept_provenance:
+  - term: poverty
+    institutional_origin: "The IMF imposed it in the 1990s"
+    historical_context: "structural adjustment era"
+    beneficiaries_of_current_definition: ["Ministry of Finance"]
+    alternative_definitions: ["income below USD 3.65/day"]
