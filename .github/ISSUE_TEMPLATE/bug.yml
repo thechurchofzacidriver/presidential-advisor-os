@@ -1,0 +1,29 @@
+name: Bug report
+description: A script, check or memo behaves differently from the documentation.
+labels: [bug]
+body:
+  - type: input
+    id: version
+    attributes: {label: Version, description: "manifest_version or release tag", placeholder: "6.0.0"}
+    validations: {required: true}
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options: [route.py, validate_output.py, confidence.py, utility_test.py, quality_gate.py, validate_manifest.py / build_manifest.py, render_memo.py, SKILL.md behaviour, other]
+    validations: {required: true}
+  - type: textarea
+    id: repro
+    attributes: {label: Steps to reproduce, description: "Command, input file (fictional or redacted), runtime."}
+    validations: {required: true}
+  - type: textarea
+    id: expected
+    attributes: {label: Expected vs actual, description: "Quote the doc section (e.g. SKILL.md §8) that the behaviour contradicts."}
+    validations: {required: true}
+  - type: checkboxes
+    id: data
+    attributes:
+      label: Data
+      options:
+        - label: The attached input contains no confidential or personal data.
+          required: true

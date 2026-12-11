@@ -6,7 +6,7 @@
   --write-index   write manifest.index.yaml (<= 8 KB): generated_from_sha256, settings, quick_mode,
                   master_owned_tags, and per entry name / path / digest_short / triggers_top.
                   Run AFTER --write-hashes: hashes change manifest.yaml itself.
-  --readme        regenerate the module table between <!-- MODULES:BEGIN --> and <!-- MODULES:END --> in README.md
+  --readme        regenerate the module table between <!-- MODULES:BEGIN --> and <!-- MODULES:END --> in README.md (English digest) and README.fa.md (Persian user_description)
   --check         fail (exit 1) if hashes, index or README table are stale (CI mode)
 
 Order when several are given: hashes, index, readme. Exit 0 ok, 1 stale (--check), 2 usage/IO.
@@ -64,21 +64,29 @@ def index_text(path):
     return "# Derived from manifest.yaml by build_manifest.py --write-index. Do not edit.\n" + c.dump_yaml(idx)
 
 
-def readme_table(path):
+def readme_table(path, lang="en"):
     m = c.load_yaml(path)
-    rows = ["| # | ماژول | کاربرد | تگ‌ها |", "|---|---|---|---|"]
+    if lang == "fa":
+        rows = ["| # | ماژول | کاربرد | تگ‌ها |", "|---|---|---|---|"]
+        desc, lib = (lambda e: e.get("user_description", "")), "(کتابخانه)"
+    else:
+        rows = ["| # | Module | What it checks | Tags |", "|---|---|---|---|"]
+        desc, lib = (lambda e: digest_short(e.get("digest", ""), 110)), "(library)"
     for i, e in enumerate(m["modules"], 1):
-        rows.append(f"| {i} | `{e['name']}` | {e.get('user_description', '')} | {len(e.get('owned_tags', []))} |")
+        rows.append(f"| {i} | `{e['name']}` | {desc(e)} | {len(e.get('owned_tags', []))} |")
     for e in m.get("libraries") or []:
-        rows.append(f"| — | `{e['name']}` (کتابخانه) | {e.get('user_description', '')} | — |")
+        rows.append(f"| — | `{e['name']}` {lib} | {desc(e)} | — |")
     return f"{BEGIN}\n" + "\n".join(rows) + f"\n{END}"
 
 
 def readme_text(readme, path):
+    if not os.path.exists(readme):
+        return None
     txt = open(readme, encoding="utf-8").read()
     if BEGIN not in txt or END not in txt:
         return None
-    return txt[: txt.index(BEGIN)] + readme_table(path) + txt[txt.index(END) + len(END):]
+    lang = "fa" if readme.endswith(".fa.md") else "en"
+    return txt[: txt.index(BEGIN)] + readme_table(path, lang) + txt[txt.index(END) + len(END):]
 
 
 def main(argv=None):
@@ -91,6 +99,7 @@ def main(argv=None):
     a = ap.parse_args(argv)
     root = os.path.dirname(os.path.abspath(a.manifest))
     idx_path, readme = os.path.join(root, "manifest.index.yaml"), os.path.join(root, "README.md")
+    readme_fa = os.path.join(root, "README.fa.md")
     if not (a.write_hashes or a.write_index or a.readme or a.check):
         ap.print_help()
         return c.EXIT_USAGE
@@ -112,6 +121,10 @@ def main(argv=None):
             return c.EXIT_USAGE
         open(readme, "w", encoding="utf-8").write(t)
         report["readme"] = "written"
+        t = readme_text(readme_fa, a.manifest)
+        if t is not None:
+            open(readme_fa, "w", encoding="utf-8").write(t)
+            report["readme_fa"] = "written"
     if a.check:
         stale = []
         if hashed_manifest_text(a.manifest, root) != open(a.manifest, encoding="utf-8").read():
@@ -120,9 +133,10 @@ def main(argv=None):
             stale.append("index")
         elif len(open(idx_path, "rb").read()) > INDEX_MAX:
             stale.append("index_size")
-        rt = readme_text(readme, a.manifest)
-        if rt is not None and rt != open(readme, encoding="utf-8").read():
-            stale.append("readme")
+        for rp in (readme, readme_fa):
+            rt = readme_text(rp, a.manifest)
+            if rt is not None and rt != open(rp, encoding="utf-8").read():
+                stale.append(os.path.basename(rp))
         report["stale"] = stale
         c.emit(report)
         return c.EXIT_FAIL if stale else c.EXIT_OK

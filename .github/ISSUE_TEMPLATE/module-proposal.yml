@@ -1,0 +1,23 @@
+name: Module proposal
+description: Propose a new specialist module or library.
+labels: [module-proposal]
+body:
+  - type: input
+    id: name
+    attributes: {label: Module name, placeholder: "kebab-case, e.g. pension-sustainability"}
+    validations: {required: true}
+  - type: textarea
+    id: scope
+    attributes: {label: What documents would route here?, description: "Typical inputs and 5–10 trigger phrases (English and/or Persian)."}
+    validations: {required: true}
+  - type: textarea
+    id: tags
+    attributes: {label: Proposed owned tags, description: "One per line, UPPER_SNAKE_CASE, with a one-line definition. Must not duplicate an existing tag (see manifest.yaml)."}
+    validations: {required: true}
+  - type: textarea
+    id: overlap
+    attributes: {label: Overlap with existing modules, description: "Which current modules come closest and why they are not enough."}
+    validations: {required: true}
+  - type: textarea
+    id: sources
+    attributes: {label: Method and sources, description: "Frameworks or primary sources the module would rely on."}
