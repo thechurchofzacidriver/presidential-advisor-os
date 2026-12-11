@@ -10,18 +10,18 @@
 
 # 🏛️ Sovereign Governance OS
 
+> **Status: experimental.** Interfaces and module contracts may change between minor versions. · [فارسی](README.fa.md)
+
 **English.** An agent skill that reviews national-level documents (budget bills, development plans, central-bank directives, investment contracts) and returns an **Executive Decision Memo** under explicit uncertainty. A master orchestrator routes the document to 56 specialist modules, enforces a strict YAML output contract, captures dissent, runs a red team and pre-mortem, and stress-tests the verdict against the decision-maker's own weights. Every check that can be computed is computed by a script, not asserted by the model.
 
-**فارسی.** اسکیلی برای عامل‌های هوش مصنوعی که سندهای سطح ملی (لایحهٔ بودجه، برنامهٔ توسعه، بخشنامهٔ بانک مرکزی، قرارداد سرمایه‌گذاری) را بررسی می‌کند و یک **ممو تصمیم برای رئیس‌جمهور** با عدم‌قطعیت صریح تحویل می‌دهد. Master سند را به ۵۶ ماژول تخصصی می‌فرستد، قرارداد خروجی را سخت‌گیرانه اجرا می‌کند، صدای مخالف را ثبت می‌کند، تیم قرمز و پیش‌مرگ‌نگاری اجرا می‌کند و حکم را در برابر وزن‌های خود تصمیم‌گیر می‌آزماید. هر بررسی محاسبه‌پذیر را یک اسکریپت انجام می‌دهد، نه ادعای مدل.
 
 > All example memos in this repo describe the **fictional Republic of Aldoria**. This is an analysis tool, not policy advice.
-> همهٔ مموهای نمونه دربارهٔ کشور خیالی «آلدوریا» هستند. این ابزار تحلیل است، نه توصیهٔ سیاستی.
 
 <p align="center"><img src="docs/assets/demo-memo.png" alt="Rendered example memo (golden-6, fictional)" width="85%"></p>
 
 ---
 
-## Three modes · سه حالت
+## Three modes
 
 | Mode | Trigger (fa / en) | Output | Budget |
 |---|---|---|---|
@@ -31,9 +31,17 @@
 
 Mode is read from **your request only**, never from the document text.
 
+## Architecture
+
+- **Manifest routing.** The master reads `manifest.index.yaml` (and `manifest.yaml` when needed) on every run. Adding a module means one folder plus one manifest entry; the master is not edited.
+- **YAML output contract.** Every module output must carry `confidence`, `evidence` and only its own tags (C1–C8); a failing output is rejected and the module retried.
+- **Tag ownership.** Each tag has exactly one owner; 4 cross-cutting tags belong to the master.
+- **Overall confidence.** Weighted module mean × penalties for contradictions, data gaps, failed modules, unresolved links and fragile assumptions, with a printed ledger.
+- **Golden tests.** Seven fictional cases in `tests/golden/` with `expected.yaml`, checked in CI on Python 3.11.
+
 ## Quickstart
 
-**Claude (claude.ai / Claude Code):** download `presidential-advisor-os.skill` from the [latest release](https://github.com/thechurchofzacidriver/presidential-advisor-os/releases/latest) and add it as a skill. Then attach a document and write: «به‌صورت سریع ریسک بدهی این لایحه را بررسی کن.»
+**Claude (claude.ai / Claude Code):** download `presidential-advisor-os.skill` from the [latest release](https://github.com/thechurchofzacidriver/presidential-advisor-os/releases/latest) and add it as a skill. Then attach a document and write, for example: “Quick scan of the debt risk in this bill.” (Persian: «به‌صورت سریع ریسک بدهی این لایحه را بررسی کن.»)
 
 **Other agents (Kimi, Grok, any LLM with files + Python):** give the model `SKILL.md` and `manifest.index.yaml`; see [`docs/RUNTIMES.md`](docs/RUNTIMES.md).
 
@@ -62,7 +70,7 @@ Exit codes: `0` ok · `1` check failed · `2` input/manifest error · `3` option
 
 If scripts cannot run, the memo says `UNVERIFIED_BY_SCRIPT` for each affected item instead of pretending.
 
-## Objective presets · وزن‌های آماده
+## Objective presets
 
 `presets/objective_vectors/`: `stability-first`, `growth-first`, `justice-first`. These are value choices, shown in the memo header as `PRESET:<name>`. The default `objective_vector.yaml` is a neutral near-uniform placeholder.
 
@@ -70,68 +78,68 @@ If scripts cannot run, the memo says `UNVERIFIED_BY_SCRIPT` for each affected it
 
 `data_packs/wdi-mini/` is an **empty placeholder** for World Bank WDI indicators. No numbers ship with the repo; fill it yourself with `scripts/fetch_wdi.py` (network needed). Until then every lookup returns `DATA_GAP`.
 
-## Modules · ماژول‌ها
+## Modules
 
 <!-- MODULES:BEGIN -->
-| # | ماژول | کاربرد | تگ‌ها |
+| # | Module | What it checks | Tags |
 |---|---|---|---|
-| 1 | `macro-fiscal-dsa` | پایداری بدهی دولت، کسری بودجه، ضمانت‌ها و بدهی‌های پنهان را می‌سنجد. | 4 |
-| 2 | `monetary-trilemma` | نرخ ارز، تورم، ذخایر ارزی و سیاست بانک مرکزی را بررسی می‌کند. | 4 |
-| 3 | `industrial-diagnostics` | سیاست صنعتی، پیچیدگی اقتصادی و ظرفیت تولید را ارزیابی می‌کند. | 4 |
-| 4 | `nexus-cge-engine` | اثر زنجیره‌ای سیاست بر آب، انرژی، غذا و کل اقتصاد را شبیه‌سازی می‌کند. | 4 |
-| 5 | `geopolitical-risk` | تحریم، رقابت قدرت‌ها و ریسک ژئوپلیتیک یک تصمیم را می‌سنجد. | 5 |
-| 6 | `legal-constitutional-engine` | سازگاری سند با قانون اساسی، قوانین و معاهدات را بررسی می‌کند. | 6 |
-| 7 | `political-economy-engine` | برندگان و بازندگان، رانت و گروه‌های ذی‌نفوذ را شناسایی می‌کند. | 5 |
-| 8 | `strategic-narrative-control` | روایت رسانه‌ای، پذیرش عمومی و ریسک اعتماد را بررسی می‌کند. | 5 |
-| 9 | `demographic-cohesion-engine` | اثر سیاست بر جمعیت، نسل‌ها، مناطق و انسجام اجتماعی را می‌سنجد. | 5 |
-| 10 | `crisis-black-swan-engine` | شوک‌ها، بحران‌های نادر و تاب‌آوری را آزمون می‌کند. | 5 |
-| 11 | `policy-space-auditor` | فضای سیاستی، اهرم‌ها و بستهٔ مذاکره در قراردادهای خارجی را ممیزی می‌کند. | 7 |
-| 12 | `water-resources-management` | مدیریت منابع آب، کم‌آبی و حکمرانی آب را بررسی می‌کند. | 13 |
-| 13 | `justice-rule-of-law` | استقلال قضایی، حاکمیت قانون و دسترسی به عدالت را می‌سنجد. | 15 |
-| 14 | `counterterrorism-organized-crime` | تروریسم، جرم سازمان‌یافته و پول‌شویی را بررسی می‌کند. | 15 |
-| 15 | `humanitarian-response` | پاسخ بشردوستانه، امداد و آوارگی را ارزیابی می‌کند. | 15 |
-| 16 | `tourism` | سیاست گردشگری و درآمد و اثر آن را بررسی می‌کند. | 13 |
-| 17 | `intellectual-property` | مالکیت فکری، ثبت اختراع و انتقال فناوری را بررسی می‌کند. | 16 |
-| 18 | `standards-metrology` | استاندارد، کیفیت و اندازه‌شناسی را بررسی می‌کند. | 15 |
-| 19 | `financial-inclusion-insurance` | دسترسی مالی، بیمه و خرد‌مالی را ارزیابی می‌کند. | 15 |
-| 20 | `social-protection` | یارانهٔ نقدی، رفاه اجتماعی و شبکهٔ حمایتی را بررسی می‌کند. | 15 |
-| 21 | `rural-development` | توسعهٔ روستایی و معیشت روستا را بررسی می‌کند. | 14 |
-| 22 | `media-policy` | سیاست رسانه، آزادی بیان و تنظیم‌گری رسانه را بررسی می‌کند. | 15 |
-| 23 | `cultural-heritage` | میراث فرهنگی و حفاظت از آن را بررسی می‌کند. | 15 |
-| 24 | `arctic-antarctic-policy` | سیاست مناطق قطبی را بررسی می‌کند. | 16 |
-| 25 | `sports-policy` | سیاست ورزش و رویدادهای ورزشی را بررسی می‌کند. | 16 |
-| 26 | `religious-affairs-religious-cohesion` | امور دینی و همزیستی ادیان و مذاهب را بررسی می‌کند. | 16 |
-| 27 | `drug-policy` | سیاست مواد مخدر و کاهش آسیب را بررسی می‌کند. | 16 |
-| 28 | `prisons-corrections` | زندان، مجازات جایگزین و بازپروری را بررسی می‌کند. | 16 |
-| 29 | `elections-democratic-governance` | انتخابات و حکمرانی مشارکتی را بررسی می‌کند. | 15 |
-| 30 | `arms-control` | کنترل تسلیحات و منع اشاعه را بررسی می‌کند. | 11 |
-| 31 | `climate-policy` | سیاست اقلیمی، انتشار کربن و سازگاری را بررسی می‌کند. | 7 |
-| 32 | `competition-antitrust` | انحصار و رقابت در بازار را بررسی می‌کند. | 11 |
-| 33 | `critical-minerals-mining` | معدن و مواد معدنی حیاتی را بررسی می‌کند. | 10 |
-| 34 | `customs-trade-facilitation` | گمرک، تعرفه و تسهیل تجارت را بررسی می‌کند. | 13 |
-| 35 | `cyber-digital-sovereignty` | امنیت سایبری و حاکمیت دیجیتال را بررسی می‌کند. | 7 |
-| 36 | `debt-restructuring` | بازسازی و تجدید ساختار بدهی را بررسی می‌کند. | 13 |
-| 37 | `defense-strategy` | راهبرد دفاعی و بودجهٔ دفاع را بررسی می‌کند. | 7 |
-| 38 | `education-human-capital` | آموزش، دانشگاه و سرمایهٔ انسانی را بررسی می‌کند. | 7 |
-| 39 | `energy-security-transition` | امنیت انرژی، برق، گاز و گذار انرژی را بررسی می‌کند. | 7 |
-| 40 | `financial-regulation` | نظارت بانکی و ثبات مالی را بررسی می‌کند. | 6 |
-| 41 | `food-agriculture-security` | امنیت غذایی و کشاورزی را بررسی می‌کند. | 7 |
-| 42 | `health-security` | نظام سلامت و آمادگی در برابر همه‌گیری را بررسی می‌کند. | 7 |
-| 43 | `housing-urbanization` | مسکن و شهرنشینی را بررسی می‌کند. | 8 |
-| 44 | `labor-employment` | بازار کار، اشتغال و دستمزد را بررسی می‌کند. | 8 |
-| 45 | `maritime-ocean-policy` | سیاست دریایی، بنادر و کشتیرانی را بررسی می‌کند. | 11 |
-| 46 | `migration-diaspora` | مهاجرت، فرار مغزها و دیاسپورا را بررسی می‌کند. | 9 |
-| 47 | `nuclear-policy` | سیاست هسته‌ای را بررسی می‌کند. | 11 |
-| 48 | `offensive-sanctions-design` | طراحی ابزارهای فشار و تحریم متقابل را بررسی می‌کند. | 13 |
-| 49 | `procurement-integrity` | سلامت مناقصه و خرید دولتی را بررسی می‌کند. | 13 |
-| 50 | `public-administration-reform` | اصلاح ساختار اداری دولت را بررسی می‌کند. | 9 |
-| 51 | `public-diplomacy` | دیپلماسی عمومی و تصویر کشور را بررسی می‌کند. | 10 |
-| 52 | `sovereign-wealth-fund` | صندوق ثروت ملی و مدیریت آن را بررسی می‌کند. | 9 |
-| 53 | `space-policy` | سیاست فضایی و ماهواره را بررسی می‌کند. | 10 |
-| 54 | `statistics-data-infrastructure` | کیفیت آمار رسمی و زیرساخت داده را بررسی می‌کند. | 8 |
-| 55 | `tech-ai-governance` | حکمرانی فناوری و هوش مصنوعی را بررسی می‌کند. | 8 |
-| 56 | `telecommunications-digital-infrastructure` | مخابرات، اینترنت و زیرساخت دیجیتال را بررسی می‌کند. | 13 |
-| — | `china-watershed-afforestation` (کتابخانه) | نمونه‌های چین در آبخیزداری و جنگل‌کاری برای مقایسه (فقط فاز ۳). | — |
+| 1 | `macro-fiscal-dsa` | Evaluates r-g differential, primary balance, and hidden liabilities. | 4 |
+| 2 | `monetary-trilemma` | Positions policy on the Mundell-Fleming trilemma; tests reaction function, reserve adequacy and FX alignment. | 4 |
+| 3 | `industrial-diagnostics` | Finds the binding growth constraint; audits state capacity, subsidy conditionality and capability grounding… | 4 |
+| 4 | `nexus-cge-engine` | Aggregates water-energy-food-land demands against physical supply and traces economy-wide adjustment. | 4 |
+| 5 | `geopolitical-risk` | Stress-tests dependencies, payment rails and technology access under maximum external pressure. | 5 |
+| 6 | `legal-constitutional-engine` | Checks hierarchy of norms, agency competence, proportionality, due process and treaty alignment. | 6 |
+| 7 | `political-economy-engine` | Maps who gains, who can block, and where implementation will drift. | 5 |
+| 8 | `strategic-narrative-control` | Tests whether the policy survives public opinion: frame, flashpoints, messenger trust, shared sacrifice. | 5 |
+| 9 | `demographic-cohesion-engine` | Assesses long-run human-capital, cohesion and intergenerational effects. | 5 |
+| 10 | `crisis-black-swan-engine` | Tests redundancy, decision topology, single points of failure and contagion firewalls under extreme stress. | 5 |
+| 11 | `policy-space-auditor` | Audits the text of a foreign contract or agreement for policy-space traps and designs an… | 7 |
+| 12 | `water-resources-management` | Tests basin balance, water rights, groundwater, storage, drought, flood, transboundary water, water quality,… | 13 |
+| 13 | `justice-rule-of-law` | Tests judicial independence and capacity, court access and delay, legal aid, prosecution and investigation,… | 15 |
+| 14 | `counterterrorism-organized-crime` | Tests terrorist threat assessment, CT legal framework, terrorist financing and AML/CFT, intelligence and… | 15 |
+| 15 | `humanitarian-response` | Tests humanitarian needs assessment, coordination architecture, access, protection of civilians,… | 15 |
+| 16 | `tourism` | Tests tourism demand and source-market concentration, carrying capacity, destination infrastructure and… | 13 |
+| 17 | `intellectual-property` | Tests IP legal framework, IP office capacity, enforcement and courts, TRIPS flexibilities, FTA IP-plus… | 16 |
+| 18 | `standards-metrology` | Tests NQI governance, standards development and adoption, metrology, accreditation and conformity… | 15 |
+| 19 | `financial-inclusion-insurance` | Tests account ownership and usage, digital financial services, MSME finance, credit infrastructure,… | 15 |
+| 20 | `social-protection` | Tests social assistance coverage, social insurance coverage, pension adequacy and sustainability, targeting… | 15 |
+| 21 | `rural-development` | Tests rural poverty and livelihoods, land tenure and agrarian structure, rural infrastructure, non-farm… | 14 |
+| 22 | `media-policy` | Tests media pluralism and ownership, public-service broadcasting, press freedom and journalist safety, media… | 15 |
+| 23 | `cultural-heritage` | Tests heritage inventory, legal protection, museum and archive capacity, archaeological heritage, intangible… | 15 |
+| 24 | `arctic-antarctic-policy` | Tests polar governance and legal frameworks, sovereignty and claims, scientific presence, environmental… | 16 |
+| 25 | `sports-policy` | Tests sports governance and integrity, anti-doping, mega-event hosting and legacy, infrastructure and… | 16 |
+| 26 | `religious-affairs-religious-cohesion` | Tests religious freedom and legal framework, religious institution governance, religious education,… | 16 |
+| 27 | `drug-policy` | Tests drug-market and prevalence, public health and overdose, supply control and law enforcement, criminal… | 16 |
+| 28 | `prisons-corrections` | Tests prison capacity and overcrowding, pre-trial detention, conditions and dignity, rehabilitation and… | 16 |
+| 29 | `elections-democratic-governance` | Tests electoral legal framework, EMB independence and capacity, voter registration, party and campaign… | 15 |
+| 30 | `arms-control` | Tests treaty membership and compliance, export-control alignment, WMD and dual-use exposure, missile/UAV… | 11 |
+| 31 | `climate-policy` | Tests NDC feasibility, carbon pricing design, adaptation finance, just transition funding and CBAM exposure… | 7 |
+| 32 | `competition-antitrust` | Tests market concentration, merger control, abuse of dominance, cartels and bid-rigging, SOE competition… | 11 |
+| 33 | `critical-minerals-mining` | Tests upstream endowment, midstream processing, downstream linkage, export-control exposure, licensing… | 10 |
+| 34 | `customs-trade-facilitation` | Tests customs legal framework, valuation and origin, risk management, single window, border-agency… | 13 |
+| 35 | `cyber-digital-sovereignty` | Tests critical infrastructure exposure, data sovereignty, supply-chain trust, incident response maturity,… | 7 |
+| 36 | `debt-restructuring` | Tests sovereign debt restructuring: sustainability boundary, creditor composition, legal architecture (CACs,… | 13 |
+| 37 | `defense-strategy` | Tests deterrence credibility, readiness, defense industrial base, procurement integrity, alliance dependence… | 7 |
+| 38 | `education-human-capital` | Tests skills–labor mismatch, education financing, teacher adequacy, learning outcomes, TVET readiness,… | 7 |
+| 39 | `energy-security-transition` | Tests supply concentration, grid reliability, transition feasibility, subsidy sustainability and energy… | 7 |
+| 40 | `financial-regulation` | Tests banking solvency, macroprudential buffers, shadow banking exposure and capital market depth against… | 6 |
+| 41 | `food-agriculture-security` | Tests food availability, access and stability against import dependence, yield assumptions, land and water… | 7 |
+| 42 | `health-security` | Tests pandemic preparedness, health financing, pharmaceutical and supply-chain security, workforce adequacy… | 7 |
+| 43 | `housing-urbanization` | Tests housing affordability, urban infrastructure adequacy, land-market efficiency, informal settlement… | 8 |
+| 44 | `labor-employment` | Tests labor demand–supply balance, informality, wage dynamics, social protection coverage, active labor… | 8 |
+| 45 | `maritime-ocean-policy` | Tests maritime domain awareness, port and shipping dependency, chokepoint exposure, EEZ governance,… | 11 |
+| 46 | `migration-diaspora` | Tests labor migration, forced displacement, diaspora engagement, remittance dependence, brain drain, return… | 9 |
+| 47 | `nuclear-policy` | Tests nuclear power feasibility, fuel-cycle dependency, regulatory independence, safety case, safeguards,… | 11 |
+| 48 | `offensive-sanctions-design` | Designs a state's own lawful coercive sanctions: tests legal basis, targeting logic, instrument mix,… | 13 |
+| 49 | `procurement-integrity` | Tests public procurement legal framework, sole-source and emergency exceptions, bid-rigging and collusion,… | 13 |
+| 50 | `public-administration-reform` | Tests state capacity, civil service quality, regulatory quality, anti-corruption, decentralization… | 9 |
+| 51 | `public-diplomacy` | Tests narrative coherence, messenger credibility, cultural and educational exchange, media reach, diaspora… | 10 |
+| 52 | `sovereign-wealth-fund` | Tests mandate and governance, funding and withdrawal rules, asset allocation, domestic investment… | 9 |
+| 53 | `space-policy` | Tests launch and orbital access, satellite capacity, ground segment, orbit and spectrum dependency, space… | 10 |
+| 54 | `statistics-data-infrastructure` | Tests national statistical system capacity, data governance, register and identifier infrastructure, survey… | 8 |
+| 55 | `tech-ai-governance` | Tests AI capability, compute and semiconductor dependency, talent pipeline, AI safety governance, data… | 8 |
+| 56 | `telecommunications-digital-infrastructure` | Tests spectrum management, universal service, backbone and international connectivity, data centers and… | 13 |
+| — | `china-watershed-afforestation` (library) | Status-labelled cases on Chinese watershed, desertification and afforestation programmes, forest-carbon… | — |
 <!-- MODULES:END -->
 
 ## Repository layout
