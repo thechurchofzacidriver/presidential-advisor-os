@@ -1,0 +1,14 @@
+# Phrases that are NOT falsifiers (SKILL.md §5.4): no observable, no measure, no threshold.
+# Matched after normalisation as substrings of `falsifiable_by` / `falsifier`. Extend freely.
+phrases:
+  - if the policy fails
+  - if conditions change
+  - if things change
+  - if the assumption is wrong
+  - if circumstances change
+  - if it does not work
+  - اگر سیاست شکست بخورد
+  - اگر شرایط تغییر کند
+  - اگر شرایط عوض شود
+  - اگر فرض غلط باشد
+  - اگر جواب ندهد
