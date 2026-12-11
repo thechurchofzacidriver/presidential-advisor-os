@@ -210,7 +210,8 @@ def gate(md, manifest, run=None, manual=None, outputs=None, mode=None):
     # QG21 plain language
     raw = [t for s in ("0", "1") for t in CODE.findall(strip_code(sec.get(s, ""))) if t in tags or "_" in t]
     leads = [s for s in (QUICK_SECTIONS if quick else ["2", "3", "4", "5", "6", "7", "8", "9"])
-             if s not in ("0", "1", "10") and s in sec and not PLAIN_LEAD.match(sec[s].strip())]
+             if s not in ("0", "1", "10") and s in sec and not PLAIN_LEAD.match(sec[s].strip())
+             and not (s == "4" and not sec[s].strip() and PLAIN_LEAD.match(sec.get("4.1", "").strip()))]
     gloss = len(table_rows(sec.get("10", "")))
     ok21 = "0" in sec and not raw and not leads and gloss >= 1
     R("QG21", "PASS" if ok21 else "FAIL", f"raw codes {sorted(set(raw))}; no lead line {leads}; glossary rows {gloss}")

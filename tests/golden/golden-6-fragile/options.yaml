@@ -1,0 +1,5 @@
+# Phase 4.5 input (scores from module conditional_recommendation blocks; fixture F2 of the v6 spec)
+weights: {w_sovereignty: 0.30, w_worker_welfare: 0.10, w_geopolitical_alignment: 0.05, w_distributive_justice: 0.10, w_growth: 0.35, w_stability: 0.10}
+options:
+  A: {sovereignty: 0.6, worker_welfare: 0.2, geopolitical_alignment: 0.4, distributive_justice: 0.1, growth: 0.7, stability: 0.3}
+  B: {sovereignty: 0.1, worker_welfare: 0.5, geopolitical_alignment: 0.2, distributive_justice: 0.6, growth: 0.85, stability: 0.5}

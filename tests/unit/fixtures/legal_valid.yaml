@@ -1,0 +1,12 @@
+module: legal-constitutional-engine
+status: COMPLETE
+tags: []
+confidence: 0.7
+evidence:
+  - {quote: "Art. 74: guarantees require parliamentary approval", location: "§A", type: document, supports: []}
+assumptions: []
+data_gaps: []
+epistemic_priors:
+  - {concept: "supreme law", assumed_definition: "constitution as quoted in the document", source_of_assumption: "document §A", falsifiable_by: "an official consolidated text differing from the quoted Art. 74"}
+  - {concept: "approval", assumed_definition: "a recorded plenary vote", source_of_assumption: "module default", falsifiable_by: "rules of procedure allowing committee approval above 1% of GDP"}
+system_flag: "SYSTEM FLAG — NOT LEGAL ADVICE. Automated risk flag."

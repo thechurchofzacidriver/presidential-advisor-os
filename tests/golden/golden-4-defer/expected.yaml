@@ -1,0 +1,6 @@
+case: golden-4-defer
+mode: full
+triage_decision: DEFER
+verdict_in: [Defer for Data]
+quality_gate: null          # DEFER produces a short memo (Sections 1, 9); the gate is not run
+special_checks: [defer_rule, qg8_fails_if_proceed]

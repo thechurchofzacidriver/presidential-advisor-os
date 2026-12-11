@@ -1,0 +1,6 @@
+concept_provenance:
+  - term: poverty
+    institutional_origin: "World Bank international poverty line, per document Annex A (source: document)"
+    historical_context: "UNKNOWN"
+    beneficiaries_of_current_definition: ["Ministry of Finance — absolute line keeps the eligible count and the transfer bill lower"]
+    alternative_definitions: ["income below 60% of median income (relative; Annex C)", "multidimensional deprivation index above 0.33"]

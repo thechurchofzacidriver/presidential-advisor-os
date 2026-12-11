@@ -92,7 +92,7 @@ def normalize(text: str) -> str:
     return re.sub(r"\s+", " ", t).strip()
 
 
-_FA_SUFFIX = r"(?:ها|های|هایی|ی|ای|اش|ش|م|ت|مان|تان|شان|ه)?"
+_FA_SUFFIX = r"(?:هایی|های|ها|ای|اش|مان|تان|شان)?"  # no bare ی: «آبی» (blue) must not match «آب»
 
 
 def phrase_regex(phrase: str):
@@ -101,7 +101,7 @@ def phrase_regex(phrase: str):
     'آب' matches 'آب', 'آبِ' and 'آب‌ها' but not 'آبان' or 'آبی'.
     """
     p = normalize(phrase)
-    body = re.escape(p).replace(r"\ ", r"\s+")
+    body = re.escape(p).replace(r"\-", "\x00").replace(r"\ ", "\x00").replace("\x00", r"[\s\-]+")  # 'local content' == 'local-content'
     if re.search(f"[{_FA_LETTER}]", p):
         return re.compile(rf"(?<![{_FA_LETTER}\w]){body}{_FA_SUFFIX}(?![{_FA_LETTER}\w])")
     return re.compile(rf"(?<![\w]){body}(?:s|es)?(?![\w])")

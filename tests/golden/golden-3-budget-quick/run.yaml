@@ -1,0 +1,8 @@
+mode: quick
+triage_record: {data_integrity: {score: 3}, reversibility: REVERSIBLE, triage_decision: PROCEED}
+modules:
+  - {name: macro-fiscal-dsa, role: primary, status: COMPLETE, confidence: 0.75, priors: 2}
+  - {name: monetary-trilemma, role: primary, status: PARTIAL, confidence: 0.70, priors: 2}
+contradictions: {unresolved: 0, resolved: 0}
+data_gaps: ["debt maturity table", "low-growth scenario", "guarantee call probability"]
+hard_caps: [{reason: quick_mode}]

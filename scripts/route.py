@@ -4,7 +4,7 @@
   route.py --doc FILE [--request TEXT] [--top 8] [--aliases scripts/routing_aliases.fa.yaml] [--json]
   route.py --show NAME            # full manifest entry for one module/library
 
-Score per module = 2*min(distinct trigger hits, 10) + min(digest content-word overlap, 5).
+Score per module = 2*min(distinct trigger hits, 10) + min(digest content-word overlap, 5); 0 without a trigger hit.
 Only score >= settings.min_route_score becomes a candidate (default 4 ≈ two distinct trigger hits),
 so one incidental word ("آب" in a recipe) never routes. Sorted by score desc, then name.
 Matching uses word boundaries (Persian suffixes allowed: 'آب' matches 'آب‌ها', not 'آبان').
@@ -67,7 +67,7 @@ def score_entries(text, manifest, aliases):
         hits = sorted({tr for tr in m.get("triggers") or [] if c.has_phrase(t, tr)})
         dwords = {w for w in re.findall(r"[a-z][a-z\-]{3,}", c.normalize(m.get("digest", ""))) if w not in STOP}
         overlap = len(dwords & words)
-        sc = 2 * min(len(hits), 10) + min(overlap, 5)
+        sc = 2 * min(len(hits), 10) + min(overlap, 5) if hits else 0   # digest overlap only refines a trigger hit
         res.append({"name": m["name"], "score": sc, "matched_triggers": hits,
                     "digest_short": digest_short(m.get("digest", ""), 120)})
     res.sort(key=lambda x: (-x["score"], x["name"]))

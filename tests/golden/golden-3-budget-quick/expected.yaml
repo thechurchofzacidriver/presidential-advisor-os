@@ -1,0 +1,12 @@
+case: golden-3-budget-quick
+mode: quick
+request: "به‌صورت سریع ریسک بدهی این لایحهٔ بودجه را بررسی کن."
+route_script_must_include: [macro-fiscal-dsa, monetary-trilemma]
+max_primary: 5
+tags_expected:
+  macro-fiscal-dsa: [CONTINGENT_OFF_BALANCE]
+  monetary-trilemma: [RESERVE_THIN]
+verdict_in: [Surgically Amend]
+confidence: {value: 0.66, band: MEDIUM}
+quality_gate: PASSED
+special_checks: [checklist_5_items, dissent_present, band_capped_medium]

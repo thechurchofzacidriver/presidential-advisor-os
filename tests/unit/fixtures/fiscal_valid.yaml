@@ -1,0 +1,32 @@
+module_output:
+  module: macro-fiscal-dsa
+  status: COMPLETE
+  tags: [CONTINGENT_OFF_BALANCE]
+  confidence: 0.8
+  evidence:
+    - quote: "The guarantee of USD 6.0bn is issued by an off-budget SPV"
+      location: "§3.2"
+      type: document
+      supports: [CONTINGENT_OFF_BALANCE]
+      causal_claim: false
+    - quote: "6.0 / 120 = 5.0% of GDP"
+      location: "computed"
+      type: computed
+      inputs: ["guarantee 6.0bn — §3.2", "GDP 120bn — Annex 1"]
+      supports: [CONTINGENT_OFF_BALANCE]
+      causal_claim: true
+      falsifier: "Debt/GDP including the guarantee stays below 50% in the Ministry's 2027 DSA"
+  assumptions:
+    - {id: A1, text: "Guarantee is called in full", sensitivity: high}
+  data_gaps: ["GFN and maturity profile"]
+  epistemic_priors:
+    - concept: "public debt"
+      assumed_definition: "general government gross debt incl. called guarantees"
+      source_of_assumption: "IMF GFSM 2014"
+      falsifiable_by: "SPV liabilities consolidated into the budget law above 1% of GDP"
+    - concept: "contingent liability"
+      assumed_definition: "explicit guarantee with call probability > 0"
+      source_of_assumption: "module default"
+      falsifiable_by: "a published call probability below 1% from an independent risk office"
+  linkages:
+    - {module: monetary-trilemma, reason: "a call adds an FX claim on reserves"}

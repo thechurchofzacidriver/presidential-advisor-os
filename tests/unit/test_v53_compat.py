@@ -2,13 +2,13 @@
 import os, subprocess, sys
 import pytest, yaml
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(ROOT, "scripts"))
 from select_mode import load_manifest, route, select_mode  # noqa: E402
 
 M = load_manifest(os.path.join(ROOT, "manifest.yaml"))
 RENDER = os.path.join(ROOT, "scripts", "render_memo.py")
-EDU = os.path.join(ROOT, "tests", "golden", "memo-china-edu-justice.md")
+EDU = os.path.join(ROOT, "tests", "golden", "golden-0-edu", "memo.md")
 
 
 # --- manifest integrity (§1 validation rules) ---
@@ -101,7 +101,7 @@ def test_golden_render_checklist(tmp_path):
 
 
 def test_checklist_refuses_non_memo(tmp_path):
-    r = run(os.path.join(ROOT, "tests/golden/golden-2-contract-and-benchmark.md"), "-f", "checklist", "-o", str(tmp_path / "x"))
+    r = run(os.path.join(ROOT, "tests/golden/golden-2-contract/README.md"), "-f", "checklist", "-o", str(tmp_path / "x"))
     assert r.returncode == 2 and "Traceback" not in r.stderr
 
 
