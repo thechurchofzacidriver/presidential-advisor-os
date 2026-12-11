@@ -41,7 +41,8 @@ def test_golden_fast_debt():
 
 
 def test_golden_full_foreign_investment():
-    r = route("آیا این قرارداد سرمایه‌گذاری خارجی برای اقتصاد مفید است؟ تحلیل کامل بده.")
+    r = route("آیا این قرارداد سرمایه‌گذاری خارجی برای اقتصاد مفید است؟ تحلیل کامل بده.",
+              "پیش‌نویس قرارداد سرمایه‌گذاری خارجی؛ بند مذاکره، تعهد محتوای داخلی و فضای سیاستی دولت.")
     assert r["mode"] == "full" and "policy-space-auditor" in r["candidate_modules"]
 
 
