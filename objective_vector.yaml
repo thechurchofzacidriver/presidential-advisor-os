@@ -1,0 +1,36 @@
+# objective_vector.yaml - target utility for the Sovereign Governance OS
+# Read by the Master at Phase 0 and injected into every module invocation as `target_utility`.
+#
+# U(option; w) = sum_k  w_k * s_k(option)      s_k in [-1, +1] = expected change of indicator k vs. status quo
+#
+# Rules
+#   - The six weights are the ONLY evaluative inputs. They are preferences of the decision-maker, not facts.
+#   - Weights must be >= 0 and sum to 1.0 (tolerance 0.01). Otherwise the Master renormalizes and logs it.
+#   - If this file is missing or unreadable the Master uses uniform weights (1/6 each), marks
+#     target_utility.source = DEFAULT_UNIFORM, and says so in the memo header.
+#   - Empirical findings (tags, evidence, confidence) are invariant to these weights. Only the ranking of options may depend on them.
+#   - The values below are a NEUTRAL PLACEHOLDER (near-uniform). Replace them with the decision-maker's actual weights.
+
+w_sovereignty: 0.17
+w_worker_welfare: 0.17
+w_geopolitical_alignment: 0.17
+w_distributive_justice: 0.17
+w_growth: 0.16
+w_stability: 0.16
+
+# Optional metadata (not read as weights)
+meta:
+  set_by: "<name or office>"
+  date: "<YYYY-MM-DD>"
+  rationale: "<one line: why these weights for this decision>"
+
+# Operational definition of each criterion. Each is itself an epistemic prior the Master must disclose.
+# A module scores s_k against THIS indicator, not against a loose reading of the label. Override freely.
+operational_definitions:
+  sovereignty: "Share of critical inputs, payment channels and decision rights under domestic control (e.g., import-dependence ratio of critical inputs; share of trade settled in non-sanctionable channels)."
+  worker_welfare: "Real wage level and employment security of wage earners (e.g., real median wage; formal-employment share; job-loss rate)."
+  geopolitical_alignment: "Degree of cooperative coupling with the reference partner set below (e.g., share of trade, finance and treaty commitments tied to that set)."
+  distributive_justice: "Distribution of the plan's net gains across income deciles and regions (e.g., change in bottom-40% income share; Gini; regional-gap ratio)."
+  growth: "Expected change in real GDP per capita growth over the planning horizon."
+  stability: "Expected change in volatility of output, inflation and the exchange rate (lower volatility = higher score)."
+alignment_reference: "<named partner set P against which geopolitical_alignment is measured; a score without P is invalid>"

@@ -1,0 +1,31 @@
+# public-administration-reform — References (deep theory)
+
+## 1. State capacity
+Definitions vary: extractive capacity (tax), coercive capacity (security), administrative capacity (delivery), and regulatory capacity (rule-making and enforcement). Measurement: government effectiveness (World Bank WGI), bureaucratic quality (ICRG), state capacity indices (Hanson & Sigman, Berwick & Christiaensen), and public expenditure reviews. Key insight: capacity is not a single number; it varies by sector, level, and task. A plan should specify which capacity it needs (procurement, coordination, enforcement, monitoring) and whether the state has demonstrated it. "Capacity" as a slogan hides more than it reveals.
+
+## 2. Civil service systems
+Models: career-based (Weberian, exams, seniority, internal promotion) vs position-based (US-style, open competition, lateral entry). Meritocracy dimensions: recruitment, promotion, pay, and dismissal. Politicization risks: patronage appointments, political dismissals, and parallel structures. Reform levers: pay reform (compression, performance pay), professionalization (training, ethics, career paths), and institutional safeguards (public service commissions, merit boards). Evidence (World Bank Bureaucracy Lab, OECD, Evans & Rauch) shows that meritocratic recruitment and predictable careers correlate with better outcomes.
+
+## 3. Regulatory quality
+Frameworks: OECD Regulatory Policy Principles, RIA, stakeholder consultation, ex-post review, regulatory oversight body, regulatory budgeting, and "one-in-one-out" rules. Key distinction: regulation as a public good (correcting market failure) vs regulation as a substitute for capacity or a source of rent. RIA is the standard tool; its absence is a red flag in any plan that relies on new regulation. Evidence: regulatory quality correlates with investment, formalization, and growth; excessive or unpredictable regulation is a burden, especially on SMEs.
+
+## 4. Anti-corruption and integrity
+Frameworks: UNCAC, OECD Anti-Bribery Convention, open government partnership, extractive industries transparency (EITI), construction sector transparency (CoST), and beneficial ownership registers. Institutions: supreme audit, ombudsman, anti-corruption agency (with operational independence), specialized prosecution, and an independent judiciary. Evidence: corruption is not only a moral issue; it distorts allocation, raises costs (typically 10–30% in construction), and undermines public trust. Sectoral exposure varies: construction, defense, extractives, health, and customs are high-risk. A plan that relies on large-scale procurement without integrity institutions is exposed.
+
+## 5. Decentralization
+Dimensions: political (elected local governments), fiscal (own-source revenue, transfers, borrowing), administrative (staff, mandates), and accountability (local audit, citizen oversight, transparency). Models: federal, unitary-decentralized, devolved, deconcentrated. Key issue: assignment of functions, financing and accountability should align (the "finance follows function" principle). Misalignment produces unfunded mandates, soft budget constraints, and accountability gaps. Evidence: decentralization outcomes depend on design; it is not inherently good or bad. A plan that assigns tasks to subnational governments without matching resources or capacity is exposed.
+
+## 6. Administrative burden
+Concepts: regulatory burden (rules), procedural burden (steps), compliance cost (time, money), and psychological burden (uncertainty). Measurement: Doing Business (now discontinued), Business Ready (World Bank), national surveys, and administrative data. "Burden reduction" reforms: one-stop shops, digital permits, risk-based inspections, sunset clauses, and regulatory budgeting. Key insight: burden falls disproportionately on SMEs, informal firms, and citizens; it is a regressive tax on compliance. A plan that relies on private-sector response without reducing burden is likely to underdeliver.
+
+## 7. Performance management
+Frameworks: M&E (indicators, baselines, targets, reviews), OKR (Objectives and Key Results), balanced scorecard, and performance-based budgeting. Key elements: indicators, baselines, targets, review cadence, accountability (who is responsible), and consequences (budget, promotion, sanction). Risks: gaming, distortion, and measuring what is easy rather than what matters. Evidence: performance management works when indicators are meaningful, feedback is timely, and consequences are real; it fails when it becomes a reporting ritual.
+
+## 8. Digital government
+Frameworks: e-government maturity models (UN EGDI, OECD Digital Government Index), interoperability frameworks (EIF in EU), digital identity (ID4D), and shared services. Key dimensions: digital identity, interoperability, shared platforms, data governance, citizen access, and procurement. Risks: fragmentation (agency-by-agency systems), vendor lock-in, exclusion of the unconnected, and cybersecurity. Evidence: digital government can reduce burden and improve service delivery, but only when the fundamentals (identity, interoperability, standards) are in place. A plan that assumes digital delivery without these fundamentals is exposed.
+
+## 9. Implementation coordination
+Concepts: whole-of-government coordination, policy coherence, delivery units, and "mission-driven" governance. Mechanisms: cabinet committees, delivery units, joint budgets, shared KPIs, and escalation rules. Evidence (e.g., UK Prime Minister's Delivery Unit, Malaysia PEMANDU, Indonesia's KSP) shows that dedicated delivery units can improve outcomes, but only when they have authority, data, and political support. Coordination on paper (memoranda, committees) is often not coordination in practice.
+
+## 10. Common failure patterns
+Plan assumes capacity across agencies without a delivery mechanism; civil service politicization undermines implementation; new regulation without RIA; large procurement without integrity institutions; decentralization without finance or capacity; administrative burden treated as anecdote; performance targets without indicators or consequences; e-government fragmentation; coordination committees without decision rules; "reform" as a slogan without institutional design.

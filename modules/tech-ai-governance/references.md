@@ -1,0 +1,28 @@
+# tech-ai-governance — References (deep theory)
+
+## 1. AI capability assessment
+Dimensions: research base (universities, labs, publications, patents), institutions (regulators, standards bodies, test labs, ethics bodies), deployments (public, private, sectoral), and absorptive capacity (firms, skills, data). Frameworks: AI Readiness Index (Oxford Insights), Government AI Readiness Index, Stanford AI Index, OECD AI Policy Observatory. Key distinction: "AI sovereignty" (full-stack control) vs "AI capability" (ability to use and govern AI). Most states can achieve the latter; few can achieve the former. A plan that claims sovereignty without compute, data or talent is a slogan.
+
+## 2. Compute dependency
+Dimensions: training compute (large clusters, GPUs/accelerators), inference compute (deployment, edge), HPC (scientific, defense). Sources: domestic data centers, foreign cloud (hyperscalers), accelerator supply (NVIDIA, AMD, custom ASICs, Chinese alternatives). Export controls (US October 2022, October 2023, and subsequent updates; Dutch and Japanese alignment) shape access. Sovereign compute initiatives: EU EuroHPC, UK AI Research Resource, national AI clouds. Risks: single-vendor lock-in, cloud concentration, export-control exposure, energy and cooling constraints. A compute plan without power, cooling and site strategy is incomplete.
+
+## 3. Talent pipeline
+Dimensions: graduates (AI, CS, EE, data science), retention (public vs private, domestic vs abroad), immigration (high-skill visas, diaspora return), and mid-career reskilling. Benchmarks: Stanford AI Index, OECD, national skills surveys. Key issue: the global AI talent market is tight; states compete with firms and with each other. A talent plan without retention (pay, research freedom, infrastructure) and immigration (visa, recognition) is a wish list. Diaspora engagement is a common but under-evaluated lever.
+
+## 4. AI safety and governance
+Frameworks: EU AI Act (risk-based, ex-ante for high-risk), US Executive Order 14110 (and its successors), UK pro-innovation approach, China's algorithm and generative-AI rules, OECD AI Principles, UNESCO Recommendation. Key elements: risk classification, conformity assessment, transparency, human oversight, incident reporting, liability, red-teaming, evaluation. Sectoral rules matter: health (medical devices), finance (model risk management), defense (autonomy, lethal autonomous weapons), critical infrastructure (safety cases). A governance plan that only covers "ethics principles" without enforcement is a declaration, not a regime.
+
+## 5. Data governance for AI
+Dimensions: data availability (public, proprietary, sectoral), quality (labeled, curated, representative), access regimes (data trusts, data spaces, open data), privacy (GDPR-style, sectoral), and sectoral rules (health, finance, telecom). EU Data Governance Act and Data Act, India DPDP, China DSL/PIPL are references. Key issue: data localization can help sovereignty but hinder AI training if it fragments datasets; the trade-off must be explicit. A data strategy without quality, access and privacy is a storage strategy.
+
+## 6. Technology transfer feasibility
+Four tests: (a) legal transferability (export controls, IP regimes, corporate policy of the counterparty), (b) tacit capability transfer (engineers, process, quality, maintenance), (c) absorptive capacity (firms, skills, supply chain, standards), (d) performance conditions and enforcement (milestones, penalties, audit). Classic failures: "screwdriver" plants (assembly without know-how), licensing without tacit transfer, JVs where the foreign partner retains core IP, and technology that arrives without the ecosystem to use it. The "latecomer" literature (Amsden, Wade, Chang) shows that transfer works when the state imposes performance conditions and invests in absorptive capacity, not when it merely opens the door.
+
+## 7. Semiconductor dependency
+Value chain: design (EDA, IP cores), fabrication (leading-edge, mature-node), packaging and test (OSAT), equipment (lithography, etch, deposition), materials (wafers, chemicals, gases). Concentration: leading-edge fabrication (TSMC, Samsung, Intel), lithography (ASML EUV), EDA (Synopsys, Cadence, Siemens), materials (Japan). Export controls (US BIS, Dutch, Japanese) shape access to leading-edge tools. Sovereign initiatives: EU Chips Act, US CHIPS Act, India Semicon Mission, China's Big Fund. Key distinction: mature-node (achievable for many states) vs leading-edge (few). A plan that targets leading-edge without the ecosystem is likely to fail; a plan that targets mature-node and packaging can succeed.
+
+## 8. Standards alignment
+Dimensions: adoption or rejection of international standards (3GPP, IEEE, ISO, ITU, AI standards bodies such as ISO/IEC JTC 1/SC 42, CEN-CENELEC), participation in standards development, and consequences for interoperability, market access and lock-in. Standards are geopolitical: 5G (Open RAN vs integrated), AI (risk frameworks), data (cross-border flows), semiconductors (chiplet interfaces). A plan that rejects standards without a substitute fragments the market; a plan that adopts without participation cedes influence.
+
+## 9. Common failure patterns
+AI strategy without compute or data; compute plan without power or cooling; talent plan without retention or immigration; AI governance limited to ethics principles; data localization that fragments AI training; technology transfer without performance conditions; leading-edge fab ambition without ecosystem; standards adoption without participation; semiconductor plan without packaging and test; AI safety framework without enforcement.

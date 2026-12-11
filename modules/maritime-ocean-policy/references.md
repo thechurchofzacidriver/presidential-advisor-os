@@ -1,0 +1,34 @@
+# maritime-ocean-policy — References (deep theory)
+
+## 1. Maritime domain awareness (MDA)
+Components: AIS (terrestrial and satellite; note gaps and spoofing), coastal radar (range, coverage), patrol aircraft and vessels (coverage, endurance), satellite imagery (optical, SAR), information fusion (data integration, analytics), and coordination (national MDA center, regional centers such as ReCAAP ISC, IFC, Singapore's IFC, EU MARSUR, African Union's AIM). Key concepts: "white shipping" (commercial), "dark vessels" (AIS off), "gray zone" (below armed conflict). MDA is the foundation of maritime security, fisheries enforcement, SAR, and environmental protection. Without MDA, the EEZ is a legal claim, not a controlled space.
+
+## 2. Ports and shipping
+Ports: container, bulk, tanker, RoRo, LNG, multipurpose. Key metrics: throughput (TEU, tonnes), draft, berth length, crane capacity, hinterland connection (rail, road, inland waterway). Concentration: a small number of ports often handle a large share of trade; foreign operators (DP World, PSA, Hutchison, APM Terminals, Cosco Shipping Ports) operate terminals globally. Shipping: flag states (Panama, Liberia, Marshall Islands, Hong Kong, Singapore, Malta, Bahamas), classification societies (IACS members), P&I clubs (International Group), and major carriers (Maersk, MSC, CMA CGM, Cosco, Hapag-Lloyd, ONE, Evergreen, Yang Ming). Strategic cargo (energy, food, minerals, defense) often moves on foreign-flag vessels; flag-state capacity and charter options are the levers of resilience.
+
+## 3. Chokepoints
+Major chokepoints: Strait of Hormuz (~20% of global oil, ~20% of LNG), Bab el-Mandeb (~12% of trade, ~8% of LNG), Suez Canal (~12% of trade, ~10% of container), Malacca Strait (~30% of trade, ~80% of China's oil imports), Panama Canal (~5% of trade; drought-constrained), Bosphorus/Dardanelles (grain, oil), Taiwan Strait (semiconductors, trade), Danish Straits (Russian oil), and Cape of Good Hope (rerouting option). Exposure metrics: share of trade or commodity passing through, alternatives (rerouting distance and cost), buffer (strategic reserves), and diplomatic/military mitigation. The 2021 Suez blockage (Ever Given) and 2023–24 Red Sea attacks (Houthi) illustrate the exposure.
+
+## 4. EEZ governance
+UNCLOS: EEZ is 200 nautical miles from baseline, with sovereign rights over resources (fisheries, hydrocarbons, minerals) and jurisdiction over marine scientific research, environmental protection, and artificial islands. Rights and obligations: conservation, licensing, enforcement, and cooperation. Threats: IUU fishing (FAO estimates 20% of global catch), unauthorized survey, smuggling, trafficking, and illegal mining. Enforcement: coast guard, navy, patrol vessels, aircraft, and MDA. Key concepts: "EEZ as a resource frontier" and "EEZ as a security space"; the two require different capabilities.
+
+## 5. Fisheries
+Concepts: maximum sustainable yield (MSY), total allowable catch (TAC), stock assessment, fleet capacity, subsidies (WTO Fisheries Subsidies Agreement 2022), IUU (FAO IPOA-IUU, PSMA 2009), and regional fisheries management organizations (RFMOs). Key issues: overfishing (especially in shared and high-seas stocks), overcapacity (global fishing fleet is 2–3x sustainable), subsidies (harmful subsidies estimated at $22 billion/yr), and small-scale fisheries (livelihoods, food security). Fisheries are both a food-security and a blue-economy issue; the module tests sustainability, not just production.
+
+## 6. Blue economy
+Sectors: fisheries, aquaculture, tourism (coastal and marine), shipping and ports, offshore energy (oil, gas, wind), seabed mining (polymetallic nodules, massive sulfides), bioprospecting, and coastal protection. Frameworks: marine spatial planning (MSP), environmental impact assessment (EIA), strategic environmental assessment (SEA), and benefit-sharing. Key issues: cumulative impacts, spatial conflicts (fishing vs energy vs conservation), equity (small-scale vs industrial), and governance (who decides, who benefits). Blue economy is not inherently sustainable; it requires governance.
+
+## 7. Naval and coast-guard capacity
+Missions: patrol and surveillance, interdiction (smuggling, trafficking, IUU), search and rescue (SAR), hydrography, and defense. Distinctions: navy (defense, warfighting), coast guard (civilian law enforcement, SAR, maritime safety), and maritime police (customs, immigration). Capacity metrics: hulls, tonnage, endurance, sensors, aircraft, and personnel. Benchmarks: coastline length, EEZ area, and threat level; there is no universal formula. Key issues: capital vs operating cost, interoperability with allies, and civil-military coordination.
+
+## 8. Maritime boundaries
+UNCLOS dispute-resolution: ITLOS, ICJ, and Annex VII arbitration. Key concepts: baselines (normal, straight), territorial sea (12 nm), contiguous zone (24 nm), EEZ (200 nm), continental shelf (200 nm, extendable to 350 nm), and joint development areas (JDAs). Disputes: South China Sea (Philippines v. China 2016), East China Sea (China-Japan), Arctic (bilateral and Arctic Council), Eastern Mediterranean (Greece-Turkey-Cyprus), and many others. Key issues: legal status, effect on access and resources, and diplomatic risk. A plan that assumes access in a disputed area is exposed to legal and diplomatic risk.
+
+## 9. Ocean governance
+Instruments: UNCLOS (1982, entry into force 1994; 168 parties as of 2024; US not a party), BBNJ (High Seas Treaty, 2023; conservation and sustainable use of marine biodiversity beyond national jurisdiction), IMO (MARPOL, SOLAS, ISPS, ballast water, GHG strategy), FAO (PSMA, IPOA-IUU, Code of Conduct for Responsible Fisheries), and RFMOs (tuna commissions, NAFO, CCAMLR, etc.). Key issues: ratification and implementation, capacity to comply, and participation in standard-setting. A state that is not aligned can be excluded from markets (e.g., IUU carding), partnerships, and legal protection.
+
+## 10. Port security and resilience
+Frameworks: ISPS Code (2002, SOLAS), port community systems, and cybersecurity (IMO 2021 cyber guidelines, IACS UR E26/E27 for ships). Threats: terrorism, smuggling, cyber (port OT, cargo tracking), climate (sea-level rise, storm surge, flooding), and disruption (strikes, accidents). Key issues: investment, coordination (port authority, customs, coast guard), and contingency planning. Ports are nodes in critical infrastructure; a disruption is a supply-chain and economic shock.
+
+## 11. Common failure patterns
+EEZ claimed without enforcement; ports concentrated without diversification; strategic cargo on foreign-flag vessels without contingency; chokepoint exposure ignored; fisheries over capacity or IUU unenforced; blue economy without spatial planning; naval/coast guard capacity below missions; unresolved boundaries assumed as access; governance not aligned with markets; ports without cyber or climate resilience; MDA absent.
