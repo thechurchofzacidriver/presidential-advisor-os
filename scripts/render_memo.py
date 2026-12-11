@@ -75,7 +75,8 @@ def md_to_html(md):
         if re.match(r"^\s*[-*] ", l):
             items = []
             while i < len(lines) and re.match(r"^\s*[-*] ", lines[i]):
-                items.append(f"<li>{inline(re.sub(r'^\s*[-*] ', '', lines[i]))}</li>"); i += 1
+                item_text = re.sub(r"^\s*[-*] ", "", lines[i])
+                items.append(f"<li>{inline(item_text)}</li>"); i += 1
             out.append("<ul>" + "".join(items) + "</ul>"); continue
         if l.strip():
             out.append(f"<p>{inline(l)}</p>")
@@ -163,7 +164,8 @@ def render(md, fragment=False):
     css = (CSS if fa else CSS.replace("direction:rtl", "direction:ltr")).replace("__R__", font_b64("Regular")).replace("__B__", font_b64("Bold")).replace("__K__", font_b64("Black"))
     if fragment:
         return f"<style>{css}</style>{art}"
-    return (f'<!DOCTYPE html><html lang="{'fa' if fa else 'en'}" dir="{'rtl' if fa else 'ltr'}"><head><meta charset="utf-8">'
+    lang, direction = ("fa", "rtl") if fa else ("en", "ltr")
+    return (f'<!DOCTYPE html><html lang="{lang}" dir="{direction}"><head><meta charset="utf-8">'
             f'<meta name="viewport" content="width=device-width, initial-scale=1"><title>{html.escape(title)}</title>'
             f'<style>body{{margin:0;background:#E9E1D6}}{css}</style></head><body>{art}</body></html>')
 
