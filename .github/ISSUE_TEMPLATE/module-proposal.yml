@@ -8,7 +8,7 @@ body:
     validations: {required: true}
   - type: textarea
     id: scope
-    attributes: {label: What documents would route here?, description: "Typical inputs and 5–10 trigger phrases (English and/or Persian)."}
+    attributes: {label: "What documents would route here?", description: "Typical inputs and 5–10 trigger phrases (English and/or Persian)."}
     validations: {required: true}
   - type: textarea
     id: tags
