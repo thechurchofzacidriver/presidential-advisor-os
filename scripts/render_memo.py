@@ -75,7 +75,8 @@ def md_to_html(md):
         if re.match(r"^\s*[-*] ", l):
             items = []
             while i < len(lines) and re.match(r"^\s*[-*] ", lines[i]):
-                items.append(f"<li>{inline(re.sub(r'^\s*[-*] ', '', lines[i]))}</li>"); i += 1
+                item_text = re.sub(r"^\s*[-*] ", "", lines[i])
+                items.append(f"<li>{inline(item_text)}</li>"); i += 1
             out.append("<ul>" + "".join(items) + "</ul>"); continue
         if l.strip():
             out.append(f"<p>{inline(l)}</p>")
